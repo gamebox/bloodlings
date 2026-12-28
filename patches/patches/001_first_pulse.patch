@@ -1,0 +1,13 @@
+--- exercises/001_first_pulse/src/main.blood	2026-12-28 10:19:24
++++ answers/001_first_pulse/src/main.blood	2026-12-28 10:16:11
+@@ -28,7 +28,9 @@
+ //
+ 
+ pub fn main() fails { std.sys.IoError } {
+-    std.sys.Stdio.write_out("the body stirs: a first pulse.\n")?
++    provide { std.sys.Host } {
++        std.sys.Stdio.write_out("the body stirs: a first pulse.\n")?
++    }
+ }
+ 
+ //

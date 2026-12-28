@@ -1,0 +1,67 @@
+namespace the_first_ache
+
+//
+// Chapter four. The Marrow sleeps, and the Heart has begun to
+// hand you real work: vessels that carry pressure.
+//
+// Pressure means something can go wrong — and in the Body, a
+// wrong is never a mystery. It is an ACHE: felt, named, treated.
+// Auntie Artery puts it her way: name the ache, or the ache
+// names you.
+//
+
+//
+// An ache is declared in the signature, on the `fails` row —
+// a promise of exactly which aches this vessel may raise, and
+// no others:
+//
+//     fn gauge(p: u64) -> u64 fails { Spike } {
+//         if p > 120 { fail Spike { level: p } }
+//         p
+//     }
+//
+// `fail` raises one by name. The ache itself is an ordinary
+// little cell — small, Copy, Show — carrying the facts of where
+// it hurts, so that whoever treats it can read them:
+//
+//     @derive(Copy, Show) struct Spike { level: u64 }
+//
+// This gauge raises its ache honestly — but the row that names
+// it has been torn from the signature, and an ache with no row
+// has nowhere to go. Restore the promise.
+//
+
+// The ache: what the pressure was, when it crossed the line.
+@derive(Copy, Show)
+pub struct Spike { level: u64 }
+
+// A pressure gauge: calm readings pass through; a reading over
+// the line raises the ache by name.
+pub fn gauge(pressure: u64) -> u64 {   // ???
+    if pressure > 120u64 {
+        fail Spike { level: pressure }
+    }
+    pressure
+}
+
+pub fn main() -> u8 fails { Spike } {
+    let reading = gauge(80u64)?
+    if reading == 80u64 { 0u8 } else { 1u8 }
+}
+
+test "a calm reading passes through" {
+    assert gauge(80u64)? == 80u64
+    assert gauge(120u64)? == 120u64
+}
+
+// (Catching is the work of later vessels in this chapter; here
+// it only proves the ache was raised, still carrying its facts.)
+test "a spike raises the ache by name" {
+    let caught = try {
+        gauge(200u64)?
+        0u64
+    } catch {
+        Spike { level } => level
+    }
+    assert caught == 200u64
+}

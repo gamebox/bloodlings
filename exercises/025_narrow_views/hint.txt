@@ -1,0 +1,1 @@
+The window `line[0..11]` "borrows local `line` past its scope" — the bench goes dark when `stamp` returns, so the view cannot leave as it is. Keep the keepsake the way the refusal whispers: press an owned copy at the cut (`.clone()`), or reach for `.to_owned()`.

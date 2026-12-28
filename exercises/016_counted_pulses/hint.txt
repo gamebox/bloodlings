@@ -1,0 +1,1 @@
+The ten-cycle sum comes up one cycle short: 45 instead of 55. Look at the range in `beats_per_cycle` — the last cycle is the door, and this rhythm means to count through it. Half-open (`..`) or inclusive (`..=`)?

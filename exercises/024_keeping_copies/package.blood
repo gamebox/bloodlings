@@ -1,0 +1,5 @@
+Package {
+    name: "keeping_copies"
+    entry: "keeping_copies.main"
+    toolchain: "0.0.25"
+}

@@ -1,0 +1,53 @@
+namespace wiring_the_heart
+
+//
+// Asking is half the law; wiring is the other half. Helpers ask
+// (`needs { std.sys.Fs }`); ROOTS give — and a root does its
+// giving with `provide`, where it also PICKS the implementation
+// the ask will land on:
+//
+//     provide { std.sys.MemFs } { ... }        flesh made of memory
+//     provide { std.sys.Clock.Fixed } { ... }  the motionless clock
+//     provide { std.sys.Host } { ... }         the real machine (001)
+//
+// `std.sys.MemFs` is a rehearsal tissue: a filesystem that lives
+// only in the drop's own memory. Notes written to it leave no
+// scar on the Body — which is why the test halls love it.
+//
+// The two helpers below ask honestly (that was the last lesson).
+// It is one of the roots that has clotted: it reaches for the
+// tissue without wiring a vein to it. Wire the vein.
+//
+
+// Leave a note in the tissue. (Writing takes bytes —
+// `std.bytes.of_str` turns text into them.)
+pub fn leave_note(path: str, note: str) -> () needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.write(path, std.bytes.of_str(note))?
+}
+
+// Read a note back out of the tissue.
+pub fn read_note(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text(path)?
+}
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.MemFs } {
+        leave_note("heart/note.txt", "the heart remembers")?
+        if read_note("heart/note.txt")? == "the heart remembers" { 0u8 } else { 1u8 }
+    }
+}
+
+test "a note written to MemFs reads back whole" {
+    // ???
+    leave_note("beat.txt", "72")?
+    assert read_note("beat.txt")? == "72"
+}
+
+// One wiring can feed more than one ask.
+test "one provide can wire several veins" {
+    provide { std.sys.MemFs, std.sys.Clock.Fixed } {
+        leave_note("when.txt", "pressed at beat 0")?
+        assert read_note("when.txt")? == "pressed at beat 0"
+        assert std.sys.Clock.now() == 0u64
+    }
+}

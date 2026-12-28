@@ -1,0 +1,292 @@
+namespace bloodlings
+
+/// What the learner asked the Heart for.
+struct Flags {
+    only: Option<u64> = .None,
+    start: u64 = 0u64,
+    random: bool = false,
+    reset: bool = false,
+    logo: bool = false,
+    list: bool = false,
+    healed: bool = false,
+    healed_path: str = "",
+    no_color: bool = false,
+    bad: str = "",
+}
+
+/// Soft number parse: `.None` instead of a failure, for flag values.
+fn number(text: str) -> Option<u64> {
+    try { .Some(std.num.parse_u64(text)?) } catch { _ => .None }
+}
+
+fn parse_flags(args: Vec<str>) -> Flags {
+    let f = Flags {}
+    let at: u64 = 0u64
+    while at < args.len() {
+        let a = args[at]
+        if a == "--only" {
+            at = at + 1u64
+            if at < args.len() {
+                match number(args[at]) {
+                    .Some(n) => f.only = .Some(n),
+                    .None => f.bad = "--only wants a vessel number, like: --only 12",
+                }
+            } else {
+                f.bad = "--only wants a vessel number, like: --only 12"
+            }
+        } else if a == "--start" {
+            at = at + 1u64
+            if at < args.len() {
+                match number(args[at]) {
+                    .Some(n) => f.start = n,
+                    .None => f.bad = "--start wants a vessel number, like: --start 12",
+                }
+            } else {
+                f.bad = "--start wants a vessel number, like: --start 12"
+            }
+        } else if a == "--random" {
+            f.random = true
+        } else if a == "--reset" {
+            f.reset = true
+        } else if a == "--logo" {
+            f.logo = true
+        } else if a == "--list" {
+            f.list = true
+        } else if a == "--no-color" {
+            f.no_color = true
+        } else if a == "--healed" {
+            f.healed = true
+        } else if a == "--healed-path" {
+            at = at + 1u64
+            if at < args.len() {
+                f.healed_path = args[at].clone()
+            } else {
+                f.bad = "--healed-path wants a directory"
+            }
+        } else {
+            f.bad = "unknown flag: $a"
+        }
+        if f.bad != "" {
+            return f
+        }
+        at = at + 1u64
+    }
+    f
+}
+
+/// Walks up from here to the directory that holds the vessels.
+fn find_root() -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let dir = "."
+    for _step in 0..32u64 {
+        if std.sys.Fs.exists(std.path.join(dir, "exercises"))? {
+            return .Some(dir)
+        }
+        dir = std.path.join(dir, "..")
+    }
+    .None
+}
+
+fn say(text: str) -> () needs { std.sys.Stdio } {
+    // A vanished stdout (broken pipe) is not worth stopping the Heart for.
+    std.sys.Stdio.write_out(text) ?? ()
+    std.sys.Stdio.write_out("\n") ?? ()
+}
+
+fn err_line(text: str) -> () needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(text)
+}
+
+/// The Heart remembers how far the blood has flowed.
+fn read_pulse(root: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let path = std.path.join(root, ".pulse")
+    if !std.sys.Fs.exists(path)? {
+        return 0u64
+    }
+    let text = try { std.sys.Fs.read_text(path)? } catch { _ => return 0u64 }
+    try { std.num.parse_u64(text.trim())? } catch { _ => 0u64 }
+}
+
+fn write_pulse(root: str, n: u64) -> () needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.write(std.path.join(root, ".pulse"), std.bytes.of_str("$n"))?
+}
+
+/// One line of story when a chapter closes.
+fn chapter_close(number: u64) -> str {
+    if number <= 7u64 {
+        "the first vessels run clear; the Body stirs in its Sleep."
+    } else if number <= 20u64 {
+        "the Marrow's lessons take hold; your cells know their shapes."
+    } else if number <= 27u64 {
+        "the laws of circulation hold: nothing lost, nothing twice-owned."
+    } else if number <= 37u64 {
+        "every ache says its name, and every need stands declared."
+    } else if number <= 45u64 {
+        "the Organs answer one by one: stores, maps, records, plasma."
+    } else if number <= 49u64 {
+        "the defenders move as one; no clot is safe."
+    } else {
+        "the Waking runs through every vessel; the Great Sleep is ending."
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            heart()?
+        } catch {
+            e => {
+                err_line("the Heart falters: $e")
+                2u8
+            },
+        }
+    }
+}
+
+fn heart() -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Env, std.sys.Random } fails { std.sys.IoError } {
+    let f = parse_flags(std.os.args())
+    if f.bad != "" {
+        err_line(f.bad)
+        err_line(usage())
+        return 2u8
+    }
+    let voice = Voice.quiet_with(f.no_color)
+    say(logo())
+    if f.logo {
+        return 0u8
+    }
+    let root = match find_root()? {
+        .Some(dir) => dir,
+        .None => {
+            err_line("the Heart cannot find the Body: no exercises directory above here.")
+            err_line("Run me from the Bloodlings root, like: cd bloodlings && blood run")
+            return 2u8
+        },
+    }
+    if f.reset {
+        let path = std.path.join(root, ".pulse")
+        if std.sys.Fs.exists(path)? {
+            std.sys.Fs.remove(path)?
+        }
+        say(voice.green("the Heart forgets. Every vessel closes again."))
+        return 0u8
+    }
+    let work_display: str = if f.healed {
+        if f.healed_path != "" { f.healed_path } else { "patches/healed" }
+    } else {
+        "exercises"
+    }
+    let work_dir = std.path.join(root, work_display)
+    let body = discover(work_dir)?
+    if body.len() == 0u64 {
+        err_line("no vessels found under $work_display — are you in the Bloodlings root?")
+        return 2u8
+    }
+    let strict = f.only is .None && !f.random && !f.list
+    match validate(body) {
+        .Some(problem) => {
+            err_line(problem)
+            if strict {
+                return 2u8
+            }
+        },
+        .None => {},
+    }
+    if f.list {
+        say(voice.bold("${body.len()} vessels of the Body:"))
+        for v in body {
+            say("  ${v.name}  —  ${chapter(v.number)}")
+        }
+        return 0u8
+    }
+    if f.only is .Some(n) {
+        return run_number(body, n, root, work_dir, work_display, voice)?
+    }
+    if f.random {
+        let roll = std.sys.Random.bytes(1) ?? []
+        let pick: u64 = if roll.len() > 0u64 { roll[0].to_u64() % body.len() } else { 0u64 }
+        let n = body[pick].number
+        say(voice.bold("the Heart chooses vessel $n."))
+        return run_number(body, n, root, work_dir, work_display, voice)?
+    }
+    let from: u64 = if f.start > 0u64 { f.start } else { read_pulse(root)? + 1u64 }
+    let start_index: u64 = body.len()
+    for i in 0..body.len() {
+        if body[i].number >= from {
+            start_index = i
+            break
+        }
+    }
+    if start_index == body.len() {
+        finale(body.len(), voice)
+        return 0u8
+    }
+    for i in start_index..body.len() {
+        let code = run_vessel(body[i], i, body.len(), root, work_dir, work_display, true, voice)?
+        if code != 0u8 {
+            return code
+        }
+    }
+    finale(body.len(), voice)
+    0u8
+}
+
+/// Verifies one vessel by number (for `--only` and `--random`); no pulse write.
+fn run_number(body: Vec<Vessel>, n: u64, root: str, work_dir: str, work_display: str, voice: Voice) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    for i in 0..body.len() {
+        if body[i].number == n {
+            return run_vessel(body[i], i, body.len(), root, work_dir, work_display, false, voice)?
+        }
+    }
+    err_line("unknown vessel number: $n")
+    1u8
+}
+
+/// Checks one vessel the ziglings way: progress bar, raw compiler output on
+/// failure, a whisper of a hint, and where to edit. Saves the pulse on
+/// success when `save` is set.
+fn run_vessel(v: Vessel, index: u64, total: u64, root: str, work_dir: str, work_display: str, save: bool, voice: Voice) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    say(voice.bold("Progress: ${bar(index + 1, total)}"))
+    say("")
+    say("Checking ${std.path.join(work_display, v.name)} ...")
+    let verdict = verify(v, work_dir, "blood")?
+    if verdict.ok {
+        say(voice.green_bold("flow restored — the vessel runs clear."))
+        say("")
+        if v.number == chapter_last(v.number) {
+            say(voice.green_bold("== chapter complete: ${chapter(v.number)} =="))
+            say(voice.dim(chapter_close(v.number)))
+            say("")
+        }
+        if save {
+            write_pulse(root, v.number)?
+        }
+        return 0u8
+    }
+    if verdict.brief != "" {
+        say(verdict.brief)
+        say("")
+    }
+    if verdict.failed_step == "run" && verdict.run_want != "" {
+        say(voice.red_bold("========= expected this output: ========="))
+        say(verdict.run_want)
+        say(voice.red_bold("========= but found: ====================="))
+        say(verdict.run_got)
+        say(voice.red_bold("=========================================="))
+        say("")
+    }
+    if v.hint != "" {
+        say(voice.green_bold("Bloodlings hint: ${v.hint}"))
+        say("")
+    }
+    say(voice.red_bold("Edit ${std.path.join(std.path.join(work_display, v.name), "src/main.blood")} and run 'blood run' again."))
+    1u8
+}
+
+fn finale(total: u64, voice: Voice) -> () needs { std.sys.Stdio } {
+    say(voice.green_bold("All $total vessels flow. The Great Sleep is over."))
+    say("")
+    say(voice.bold("The Body is awake — you did that, bloodling."))
+    say("The Marrow stamped your name. The Heart will remember it.")
+    say("")
+    say("Flow again any time: blood run -- --reset")
+}

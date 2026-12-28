@@ -1,0 +1,1 @@
+The trap names the vessel's own helper: bare `store[shelf]` past the end is a wound (bounds_check), not a message. The comments above show the reach that names its ache instead — the one that fails { std.NotFound }, written with a `?`.

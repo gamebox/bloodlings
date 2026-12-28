@@ -1,0 +1,92 @@
+namespace in_the_stream
+
+//
+// The Marrow's flume: a bright stream of cells runs past, and
+// every young drop learns the three strokes of the stream.
+//
+//     float — `for c in cells`       read the water (a borrow)
+//     stir  — `for c in mut cells`   write the water (one writer)
+//     drink — `for c in move cells`  take the stream in (it leaves you)
+//
+// To stir a stream you are handed, the vessel's own signature
+// must ask for the pen (`mut cells`) and the call site must hand
+// it over (`strengthen(mut cells)`). The same vein runs elsewhere:
+// `for (k, v) in m.entries()` walks a map's pairs, and
+// `"n\u{00e9}".chars()` walks text's glyphs, not its bytes.
+//
+// This flume's stir is clotted: the loop floats where it meant
+// to write. Un-block the stroke — the Body will say which.
+//
+
+// Float: count the bright cells. The stream is left whole.
+pub fn bright_count(cells: Vec<u64>) -> u64 {
+    let n = 0u64
+    for c in cells {
+        if c > 0u64 { n = n + 1u64 }
+    }
+    n
+}
+
+// Stir: every cell gains one beat, in place.
+pub fn strengthen(mut cells: Vec<u64>) {
+    for c in cells {   // ???
+        c = c + 1u64
+    }
+}
+
+// Drink: total a stream you give away. It leaves you whole.
+pub fn drink_total(move cells: Vec<u64>) -> u64 {
+    let total = 0u64
+    for c in move cells {
+        total = total + c
+    }
+    total
+}
+
+// A map walks its pairs; text walks its glyphs.
+pub fn label_total(m: Map<str, u64>) -> u64 {
+    let total = 0u64
+    for (_k, v) in m.entries() {
+        total = total + v
+    }
+    total
+}
+
+pub fn glyph_count(s: str) -> u64 {
+    let n = 0u64
+    for _g in s.chars() {
+        n = n + 1u64
+    }
+    n
+}
+
+pub fn main() -> u8 {
+    let cells: Vec<u64> = [1u64, 2u64]
+    strengthen(mut cells)
+    if drink_total(move cells) == 6u64 { 0u8 } else { 1u8 }
+}
+
+test "floating reads the water" {
+    let cells: Vec<u64> = [1u64, 0u64, 2u64]
+    assert bright_count(cells) == 2u64
+}
+
+test "stirring strengthens every cell" {
+    let cells: Vec<u64> = [1u64, 2u64]
+    strengthen(mut cells)
+    assert cells[0] == 2u64
+    assert cells[1] == 3u64
+}
+
+test "drinking takes the stream in" {
+    let cells: Vec<u64> = [4u64, 5u64]
+    assert drink_total(move cells) == 9u64
+}
+
+test "maps walk pairs and text walks glyphs" {
+    let m: Map<str, u64> = Map.new()
+    m.insert("pulse", 72u64)
+    m.insert("rest", 60u64)
+    assert label_total(m) == 132u64
+    assert glyph_count("n\u{00e9}") == 2u64
+}

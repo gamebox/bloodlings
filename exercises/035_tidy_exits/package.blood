@@ -1,0 +1,5 @@
+Package {
+    name: "tidy_exits"
+    entry: "tidy_exits.main"
+    toolchain: "0.0.25"
+}

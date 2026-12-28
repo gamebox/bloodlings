@@ -1,0 +1,69 @@
+namespace organ_maps
+
+//
+// The tour goes on: the organ maps. Every drop knows them —
+// great ledgers that pair each organ's name with what it
+// holds. A Map<K, V> answers "what does the heart carry?"
+// without walking every shelf in the Body.
+//
+
+//
+// A map grows by naming:
+//
+//     let m = Map.new<str, u64>()
+//     m.insert(move "heart", move 72u64)
+//
+// Ask it three ways. `lookup(k)` answers an Option — .Some(v)
+// or .None; `get_view(k)` answers a BORROW, not a copy; and
+// `m.get(k)?` aches { std.NotFound } when the name is missing.
+//
+// One law is easy to forget: a Map remembers the order in
+// which organs were FIRST NAMED, and `keys_view()` walks the
+// ledger in exactly that order — the roll call of the Body.
+//
+// This ledger survived the Sleep, but the clot scrambled the
+// order of its naming. When the Heart calls roll, the organs
+// answer out of turn. Restore the naming, so the roll call
+// reads true.
+//
+
+// The Body's ledger: each organ, and the pulse it holds.
+pub fn ledger() -> Map<str, u64> {
+    let m = Map.new<str, u64>()
+    m.insert(move "heart", move 72u64)
+    m.insert(move "liver", move 3u64)    // ???
+    m.insert(move "lung", move 16u64)
+    m
+}
+
+// The roll call: every organ's name, in the order the blood
+// first named them, joined with a comma.
+pub fn roll_call(m: Map<str, u64>) -> str {
+    let names: Vec<str> = []
+    for k in m.keys_view() {
+        names.push(k.clone())
+    }
+    std.text.join(names, ", ")
+}
+
+pub fn main() -> u8 {
+    if ledger().len() == 3u64 { 0u8 } else { 1u8 }
+}
+
+test "the ledger answers for organs that are named" {
+    let m = ledger()
+    assert m.lookup("heart") == .Some(72u64)
+    assert m.lookup("lung") == .Some(16u64)
+    assert m.lookup("marrow") == .None
+    assert m.contains("liver")
+}
+
+test "the roll call answers in the order of first naming" {
+    assert roll_call(ledger()) == "heart, lung, liver"
+}
+
+test "a borrowed answer serves as well as a copied one" {
+    let m = ledger()
+    let held = m.get_view("heart")
+    if held is .Some(v) { assert v == 72u64 } else { assert false }
+}

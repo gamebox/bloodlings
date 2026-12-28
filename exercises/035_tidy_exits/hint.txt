@@ -1,0 +1,1 @@
+The refusal is `linear_not_consumed`: the fd must be consumed on every exit path. One line, registered right after the open, gives the handle back on all of them at once — the teaching above shows its exact shape.

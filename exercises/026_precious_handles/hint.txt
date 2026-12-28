@@ -1,0 +1,1 @@
+The handle `ch` is linear and "must be consumed before scope exit" — the `???` marks where the payment was lost. The teaching comments show the whole lifecycle; finish it the way the vein was shown there, handing the handle back with `move`.

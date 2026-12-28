@@ -1,0 +1,67 @@
+namespace soft_landing
+
+//
+// Not every ache deserves a halt. All over the Body there are
+// sensors that simply go quiet, and the Body's law for a quiet
+// sensor is calm: a quiet reading counts as ZERO. The ache is
+// still real — still named, still raised — but at the place the
+// reading is used, it lands softly, on a default.
+//
+// `??` is the soft-landing operator. It catches a raised ache
+// on the left and returns whatever stands on the right:
+//
+//     sense(cell) ?? 0u64    // a raised ache lands on 0
+//     spare(cell) ?? 0u64    // a `.None` lands on 0 too
+//
+// The same operator lands two kinds of empty: a failure, and an
+// Option that came back `.None`. The default is yours to choose
+// — which makes it yours to get RIGHT.
+//
+
+// The ache: which sensor went quiet.
+@derive(Copy, Show)
+pub struct Quiet { at: u64 }
+
+// A touchy sensor: odd cells have gone quiet; even ones read
+// tenfold.
+pub fn sense(cell: u64) -> u64 fails { Quiet } {
+    if cell % 2u64 == 1u64 {
+        fail Quiet { at: cell }
+    }
+    cell * 10u64
+}
+
+// The Body's law, as the old drops recite it: "a quiet sensor
+// reads as zero." Land the ache on the lawful default.
+pub fn reading(cell: u64) -> u64 {
+    sense(cell) ?? 1u64   // ???
+}
+
+// Spares: only cell 2 keeps one. A missing spare reads as zero
+// too — the same landing catches a `.None`.
+pub fn spare(cell: u64) -> Option<u64> {
+    if cell == 2u64 { .Some(20u64) } else { .None }
+}
+
+pub fn reserve_of(cell: u64) -> u64 {
+    spare(cell) ?? 0u64
+}
+
+pub fn main() -> u8 {
+    if reading(4u64) == 40u64 && reserve_of(9u64) == 0u64 { 0u8 } else { 1u8 }
+}
+
+test "a healthy sensor reads tenfold" {
+    assert reading(2u64) == 20u64
+    assert reading(4u64) == 40u64
+}
+
+test "a quiet sensor reads as zero" {
+    assert reading(1u64) == 0u64
+    assert reading(3u64) == 0u64
+}
+
+test "a missing spare reads as zero too" {
+    assert reserve_of(2u64) == 20u64
+    assert reserve_of(9u64) == 0u64
+}

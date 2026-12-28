@@ -1,0 +1,1 @@
+The test is a root, and the refusal points straight at it: the call needs `std.sys.Fs`, and this test does not hold it. Helpers ask; roots give — wrap the test's body in a `provide { ... }` block, and let it give the rehearsal tissue the comments above describe (the layer that never scars the Body). The second test already shows the shape, and wires two veins at once.

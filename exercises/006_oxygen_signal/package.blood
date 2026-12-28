@@ -1,0 +1,5 @@
+Package {
+    name: "oxygen_signal"
+    entry: "oxygen_signal.main"
+    toolchain: "0.0.25"
+}

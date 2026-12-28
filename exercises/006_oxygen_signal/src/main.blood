@@ -1,0 +1,49 @@
+namespace oxygen_signal
+
+//
+// Second-sense of every bloodling: taste the oxygen in a current
+// and signal home what you found. One word, chosen by the water.
+//
+// In Blood, `if` is an expression — it produces a value:
+//
+//     let word = if o2 >= 95u64 { "rich" } else { "thin" }
+//
+// A block ends in its value with no semicolon after it, and a
+// whole `if` may stand as a function's tail. When the value is
+// taken, BOTH arms must exist and give the same shape: an `if`
+// with no `else` has nothing to give when the condition is false.
+// (A bare `if cond { .. }` used only for effect is fine — it is
+// binding the value that costs an else.)
+//
+// But look at the signal: the clot has sheared away the thin-water
+// arm, and a false taste leaves the drop wordless. Restore the
+// missing arm, and name every current you cross.
+//
+
+pub fn taste_word(o2: u64) -> str {
+    if o2 >= 95u64 { "rich" } else { "thin" }
+}
+
+pub fn signal(o2: u64) -> str {
+    let word = if o2 >= 95u64 {
+        "rich"
+    }
+    // ???  the thin-water arm was sheared away
+    "oxygen $word"
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("${signal(100u64)}\n")?
+    }
+}
+
+test "rich water is named rich" {
+    assert taste_word(100u64) == "rich"
+    assert signal(100u64) == "oxygen rich"
+}
+
+test "thin water is named thin" {
+    assert taste_word(40u64) == "thin"
+    assert signal(40u64) == "oxygen thin"
+}

@@ -1,0 +1,46 @@
+namespace pumping_loop
+
+//
+// Deep in the Marrow's gymnasium stands the pump. It knows no
+// plain rhythm — only strokes, and one law:
+//
+//     every path ends in `continue(..)` or `break`.
+//
+// The loop's state rides in its header, and each stroke must
+// pass ALL of it forward, like a bucket brigade. Drop a bucket
+// and the checker catches the spill.
+//
+//     loop (i: u64 = 0, acc: u64 = 0) {
+//         if i > n { break acc }            // the loop's value
+//         continue(i + 1u64, acc + i)       // ALL the state, in order
+//     }
+//
+// `break value` is what the whole loop is worth; `continue(..)`
+// is the next stroke's starting state. And a `loop` with no
+// break on any path is refused outright — the Body demands an
+// exit.
+//
+
+// The pump: each stroke carries one more beat than the last
+// (1, then 2, then 3...). How many strokes until `target` beats?
+pub fn strokes_to_reach(target: u64) -> u64 {
+    loop (stroke: u64 = 0, beats: u64 = 0) {
+        if beats >= target { break stroke }
+        let next = stroke + 1u64
+        continue(next)   // ???
+    }
+}
+
+pub fn main() -> u8 {
+    let strokes = strokes_to_reach(28u64)
+    if strokes == 7u64 { 0u8 } else { 1u8 }
+}
+
+test "ten beats take four strokes" {
+    assert strokes_to_reach(10u64) == 4u64
+}
+
+test "small targets settle quickly" {
+    assert strokes_to_reach(0u64) == 0u64
+    assert strokes_to_reach(1u64) == 1u64
+}

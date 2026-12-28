@@ -1,0 +1,79 @@
+namespace weaving_words
+
+//
+// Reading tissue is one organ; weaving is another. When a drop
+// must SAY something — to the Heart, to a ledger, to another
+// drop — it weaves str out of what it holds. This is the loom.
+//
+
+//
+// The loom's first rule is interpolation. A bare name needs
+// only a dollar:
+//
+//     "the $organ carries warmth"
+//
+// But the moment the woven part is longer than a bare name —
+// a field of a cell, a call, an expression — braces must
+// carry it:
+//
+//     "the ${cargo.organ} carries warmth"
+//
+// Without them, "$cargo.organ" weaves the whole cell with its
+// full shape, then appends the literal text ".organ". The
+// loom does not guess; it weaves exactly what you say.
+//
+// The rest of the loom: `s.push(t)` and `s.push_char(c)` weave
+// onto a strand; `.chars()` walks a tissue point by point; and
+// `std.text.join(parts, sep)` braids strands into one.
+//
+// Somewhere in this loom the braces were dissolved by the
+// clot. The verse still weaves — it just says the wrong thing.
+// Restore it, and let the run print the verse whole.
+//
+
+// One cargo run: which organ, and what it carries.
+@derive(Show)
+pub struct Cargo { organ: str, load: str }
+
+// Weave one line of the verse.
+pub fn weave(cargo: Cargo) -> str {
+    "the $cargo.organ carries $cargo.load"    // ???
+}
+
+// Braid a word, point by point, with a glyph between.
+pub fn braid(glyph: str, word: str) -> str {
+    let out = ""
+    let n: u64 = 0u64
+    for c in word.chars() {
+        if n > 0u64 { out.push(glyph) }
+        out.push_char(c)
+        n = n + 1u64
+    }
+    out
+}
+
+// The whole verse: a braided pulse, then the cargo runs, one
+// strand per line.
+pub fn verse() -> str {
+    let lines: Vec<str> = []
+    lines.push(braid("~", "pulse"))
+    lines.push(weave(Cargo { organ: "heart", load: "warmth" }))
+    lines.push(weave(Cargo { organ: "lung", load: "air" }))
+    lines.push(weave(Cargo { organ: "plasma", load: "all" }))
+    std.text.join(lines, "\n")
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("${verse()}\n")?
+    }
+}
+
+test "the braid walks each point of the word" {
+    assert braid("~", "pulse") == "p~u~l~s~e"
+}
+
+test "the woven verse says what it means" {
+    assert weave(Cargo { organ: "heart", load: "warmth" }) == "the heart carries warmth"
+    assert verse() == "p~u~l~s~e\nthe heart carries warmth\nthe lung carries air\nthe plasma carries all"
+}

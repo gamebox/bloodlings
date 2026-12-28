@@ -1,0 +1,72 @@
+namespace body_records
+
+//
+// The Body keeps records: tiny engraved wristbands that say
+// what each organ is and what it holds. The organ of records
+// writes them as JSON text — a shape every part of the Body,
+// asleep or awake, can still read.
+//
+
+//
+// A cell becomes a record by deriving the organ's trait:
+//
+//     @derive(std.Json)
+//     struct Vitals { organ: str, beats: u64 }
+//
+// (A field may opt out of the engraving with
+// @std.Json(omit_empty) — a lesson for another vessel.)
+// Then the two directions:
+//
+//     std.json.encode(v)          // -> str, the engraving
+//     std.json.decode<T>(s)?      // fails { std.json.Bad }
+//
+// Reading a record is ache-honest work: a torn or smudged
+// engraving raises std.json.Bad — and in Blood a raised ache
+// is handled where it is raised, or given a path upward with
+// `?`. This reader forgot to give it any path at all. Let the
+// ache travel.
+//
+
+// One organ's wristband.
+@derive(std.Json, Eq, Show)
+pub struct Vitals { organ: str, beats: u64 }
+
+// Engrave a record: the cell as JSON text.
+pub fn engrave(v: Vitals) -> str {
+    std.json.encode(v)
+}
+
+// Read a record back from its engraving. A torn engraving
+// must raise its ache to the caller.
+pub fn read_record(text: str) -> Vitals fails { std.json.Bad } {
+    std.json.decode<Vitals>(text)    // ???
+}
+
+pub fn main() -> u8 {
+    if engrave(Vitals { organ: "heart", beats: 72u64 }) == "{\"organ\":\"heart\",\"beats\":72}" {
+        0u8
+    } else {
+        1u8
+    }
+}
+
+test "an engraving is plain json text" {
+    let v = Vitals { organ: "heart", beats: 72u64 }
+    assert engrave(v) == "{\"organ\":\"heart\",\"beats\":72}"
+}
+
+test "a record engraved is a record read" {
+    let v = Vitals { organ: "lung", beats: 16u64 }
+    let text = engrave(v)
+    assert read_record(text)? == v
+}
+
+test "a torn engraving is an ache, cleanly named" {
+    let caught = try {
+        read_record("{\"organ\": \"heart")?
+        "a record"
+    } catch {
+        std.json.Bad { .. } => "an ache, cleanly named"
+    }
+    assert caught == "an ache, cleanly named"
+}

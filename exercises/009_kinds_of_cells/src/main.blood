@@ -1,0 +1,67 @@
+namespace kinds_of_cells
+
+//
+// The Marrow's second slate: a drop is not only shaped, it is KINDDED.
+// A drop fresh from the press is pale; one carrying a full load is
+// bright; one thick with a clot's shadow is dark.
+//
+// In Blood, a kind of cell is an enum: one type, named variants.
+//
+//     enum Tint { Pale, Bright, Dark }
+//
+// These three carry no cargo — they are unit variants. (Other kinds
+// carry a value inside them; that is the next slate.)
+//
+// THE LAW OF THE DOT: when the checker knows which enum you mean,
+// write the variant with a leading dot:
+//
+//     fn ink() -> Tint { .Dark }        // the return type says Tint
+//
+// When nothing around it names the enum, spell the enum out:
+//
+//     let t = Tint.Dark                 // a bare `let` knows nothing
+//
+// And never write the variant bare, as `Dark`: a bare name is no
+// value at all, and the Body will refuse it as unbound. A clot has
+// rubbed the dot off one of the values below — put it back.
+//
+
+@derive(Copy, Eq)
+enum Tint {
+    Pale,
+    Bright,
+    Dark,
+}
+
+/// What the elder drops call each tint.
+fn name_of(t: Tint) -> str {
+    match t {
+        .Pale => "pale",
+        .Bright => "bright",
+        .Dark => "dark",
+    }
+}
+
+/// The tint of ink the Marrow still writes with.
+fn ink() -> Tint {
+    // ??? a clot rubbed the dot off this variant
+    Dark
+}
+
+pub fn main() -> u8 {
+    let pressed = Tint.Pale
+    let loaded = Tint.Bright
+    if pressed is .Pale && loaded is .Bright { 2u8 } else { 0u8 }
+}
+
+test "the dot leads where the type is known" {
+    assert name_of(.Bright) == "bright"
+    assert name_of(ink()) == "dark"
+    assert ink() == .Dark
+}
+
+test "spell the enum out where it is not" {
+    let t = Tint.Dark
+    assert t == ink()
+    assert name_of(t) == "dark"
+}

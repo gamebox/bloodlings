@@ -1,0 +1,1 @@
+The Body refuses the write: `theirs` "is a read borrow, so it cannot be written through." You do not need write access — compute the stronger pulse as a brand-new value (a fresh local) and return that, leaving the borrowed beat untouched.

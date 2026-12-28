@@ -1,0 +1,69 @@
+namespace giving_away
+
+//
+// Some gifts are total. Auntie Artery holds out both hands.
+// "When you hand a value over with `move`, bloodling, the
+// value LEAVES you. Not a copy — the whole thing, one owner,
+// one home. Nothing twice-owned."
+//
+// Compare the three ways a call can take what you hold:
+//
+//     weigh(readings)        borrowed — still yours after
+//     weigh(mut readings)    written through — still yours
+//     weigh(move readings)   GIVEN AWAY — yours no longer
+//
+// After `weigh(move readings)`, the place named `readings`
+// is empty. Use it and the Body refuses (use_after_move).
+// But an emptied place is not a dead one: REASSIGN it, and it
+// lives again, ready to hold a fresh collection.
+//
+// The clot below lost the recovery line: the readings are
+// given away, and then the empty place is used anyway.
+// Un-block the second watch — refill the place, Auntie's
+// way: "give back what you took." (A twin pressed with
+// `.clone()` before the gift would also serve — but the
+// Marrow has not taught clones yet. Refill it.)
+//
+
+/// Weigh a whole collection of readings. The collection is
+/// consumed: the giver no longer has it.
+fn weigh(move readings: Vec<u64>) -> u64 {
+    let total: u64 = 0
+    for r in readings {
+        total = total + r
+    }
+    total
+}
+
+/// Two watches: the first batch of readings is given away,
+/// the place refills, a second batch is pressed and given.
+fn two_rounds() -> (u64, u64) {
+    let readings = Vec.new<u64>()
+    readings.push(70)
+    readings.push(72)
+    let first = weigh(move readings)
+    // ???
+    readings.push(80)
+    let second = weigh(move readings)
+    (first, second)
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let rounds = two_rounds()
+        std.sys.Stdio.write_out("first gift: ${rounds.0}, second: ${rounds.1}\n")?
+    }
+}
+
+test "a given collection is weighed whole" {
+    let readings = Vec.new<u64>()
+    readings.push(70)
+    let sum = weigh(move readings)
+    assert sum == 70
+}
+
+test "an emptied place can refill and give again" {
+    let rounds = two_rounds()
+    assert rounds.0 == 142
+    assert rounds.1 == 80
+}

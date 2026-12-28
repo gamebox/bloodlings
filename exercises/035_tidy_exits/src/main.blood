@@ -1,0 +1,72 @@
+namespace tidy_exits
+
+//
+// The Heart has begun to trust you with real work, and real
+// work has real EXITS. Tonight you keep the night watch's
+// log: a true page in the Body's tissue, held open by a
+// precious handle. One handle, one page — and the handle must
+// go home on every way out of the watch.
+//
+// A handle like `std.os.Fd` is linear (you met those in the
+// circulation chapter): it must be consumed exactly once.
+// But a watch can end many ways — the line lands and the
+// vessel falls through, an empty line returns early, a refused
+// write raises an ache with `?`. Writing the close at each
+// exit by hand is how clots are born.
+//
+// `defer` writes it once, and it rides every structured exit
+// — fallthrough, `return`, `?`, `fail`, `break`, `continue` —
+// in reverse order when there are several:
+//
+//     let fd: std.os.Fd = std.sys.Fs.open(path, how)?
+//     defer std.sys.Fs.close_quiet(move fd)
+//
+// Tonight's watch lost that line. The Body will refuse the
+// whole shape until the handle is given back. Restore the one
+// line that returns it — on every exit at once.
+//
+
+// One line of the night watch's log. `how` decides whether the
+// page takes the pen: pages opened to read refuse the writing.
+fn night_log(path: str, how: std.sys.OpenHow, line: str) -> () needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd: std.os.Fd = std.sys.Fs.open(path, how)?
+    // ???  the handle is never given back
+    if line.is_empty() { return }
+    std.sys.Fs.write_all(fd, line)?
+}
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.MemFs } {
+        night_log("/night.log", std.sys.OpenHow.Truncate, "watch kept, all quiet\n")?
+        if std.sys.Fs.read_text("/night.log")? == "watch kept, all quiet\n" { 0u8 } else { 1u8 }
+    }
+}
+
+test "a good line reaches the page" {
+    provide { std.sys.MemFs } {
+        night_log("/night.log", std.sys.OpenHow.Truncate, "ward 7 steady\n")?
+        assert std.sys.Fs.read_text("/night.log")? == "ward 7 steady\n"
+    }
+}
+
+test "an empty line writes nothing and still exits whole" {
+    provide { std.sys.MemFs } {
+        night_log("/night.log", std.sys.OpenHow.Truncate, "a first line\n")?
+        night_log("/night.log", std.sys.OpenHow.Truncate, "")?
+        assert std.sys.Fs.read_text("/night.log")? == ""
+    }
+}
+
+test "a refused pen raises out and the handle still goes home" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("/night.log", b"do not touch")?
+        let refused = try {
+            night_log("/night.log", std.sys.OpenHow.Read, "must not land")?
+            false
+        } catch {
+            std.sys.IoError { .. } => true
+        }
+        assert refused
+        assert std.sys.Fs.read_text("/night.log")? == "do not touch"
+    }
+}

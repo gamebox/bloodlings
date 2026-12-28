@@ -1,0 +1,1 @@
+The Body refuses the match: no arm matches `Err`. A Result is an either-cell, so its match needs both arms — decide what an unread reading is worth to the total, and say so in the missing arm.

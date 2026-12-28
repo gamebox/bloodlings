@@ -1,0 +1,69 @@
+namespace passing_pain
+
+//
+// An ache raised deep in a capillary is not always treated there.
+// Pain may PASS — upward, along the chain of callers — until it
+// reaches hands that know what to do with it.
+//
+// But passing is not silent. Every vessel the ache travels
+// through must admit it on its own `fails` row, and every call
+// that hands it up does so with `?`:
+//
+//     fn draw(c: u64) -> u64 fails { Starved } { ... }  // feels it
+//     fn average(a: u64, b: u64) -> u64 fails { Starved } {
+//         let x = draw(a)?                              // passes it
+//         let y = draw(b)?
+//         (x + y) / 2
+//     }
+//     test "..." { try { average(..)? } catch { .. } }  // treats it
+//
+// A test carries no row of its own: inside a test, a `?` simply
+// fails that test with the ache — catch it there if you want to
+// look at it.
+//
+// Someone has pressed the passing out of `average`: the ache is
+// felt below and treated above, but the middle of the chain will
+// not let it through. Restore the `?`s and the row that admits
+// them.
+//
+
+// The ache: which cell went without.
+@derive(Copy, Show)
+pub struct Starved { cell: u64 }
+
+// Deep in the capillary: odd cells have gone too long without.
+pub fn draw(cell: u64) -> u64 fails { Starved } {
+    if cell % 2u64 == 1u64 {
+        fail Starved { cell }
+    }
+    cell * 10u64
+}
+
+// The middle of the chain: a reading means nothing unless BOTH
+// its cells were fed, so an ache from either side must pass.
+pub fn average(a: u64, b: u64) -> u64 {
+    let first = draw(a)      // ???
+    let second = draw(b)     // ???
+    (first + second) / 2u64
+}
+
+pub fn main() -> u8 fails { Starved } {
+    let reading = average(2u64, 4u64)?
+    if reading == 30u64 { 0u8 } else { 1u8 }
+}
+
+test "two fed cells average their plenty" {
+    assert average(2u64, 4u64)? == 30u64
+}
+
+// The ache is felt at cell 1, passes through `average`
+// untouched, and arrives here still carrying its own facts.
+test "an ache from below passes up unchanged" {
+    let caught = try {
+        average(1u64, 4u64)?
+        0u64
+    } catch {
+        Starved { cell } => cell
+    }
+    assert caught == 1u64
+}

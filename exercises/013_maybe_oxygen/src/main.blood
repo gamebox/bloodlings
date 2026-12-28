@@ -1,0 +1,56 @@
+namespace maybe_oxygen
+
+//
+// The sixth slate: MAYBE OXYGEN. A drop leaving the lungs may carry
+// a full load, or nothing at all — and the Body has one word for
+// that maybe: `Option`.
+//
+// `Option` is an enum from the prelude, and it obeys the law of the
+// dot like every kind of cell:
+//
+//     .Some(4)      // a value is held, where the type is known
+//     .None         // nothing is held
+//     Option.Some(4)  // ...and spelled out where it is not
+//
+// Never bare: `Some(4)` and `None` are not values. Auntie Artery
+// says it plainly: "Say 'maybe' before you say 'how much'."
+//
+// And when a maybe meets a number that must exist, `??` hands the
+// `.None` a default and lets the flow go on:
+//
+//     load ?? 0     // 4 when the load is held, 0 when it is .None
+//
+// A clot has peeled the dots off both variants below. The Body will
+// refuse the bare names — put the dots back so the load reads true.
+//
+
+/// How much oxygen a named carrier holds, if any.
+fn load_of(name: str) -> Option<u64> {
+    if name == "hemoglobin" {
+        // ??? the clot peeled the dot off this variant
+        Some(4u64)
+    } else {
+        // ??? ...and off this one too
+        None
+    }
+}
+
+/// What actually reaches the tissue: a missing load counts as none.
+fn delivered(name: str) -> u64 {
+    load_of(name) ?? 0u64
+}
+
+pub fn main() -> u8 {
+    let carried = delivered("hemoglobin")
+    carried.to_u8()
+}
+
+test "a load is some or none" {
+    assert load_of("hemoglobin") is .Some(4u64)
+    assert load_of("plasma") is .None
+}
+
+test "a missing load defaults to none at all" {
+    assert delivered("hemoglobin") == 4u64
+    assert delivered("plasma") == 0u64
+}

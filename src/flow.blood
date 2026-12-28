@@ -1,0 +1,78 @@
+namespace bloodlings
+
+/// How one vessel fared under the Heart's scrutiny.
+pub struct Verdict {
+    pub ok: bool,
+    pub failed_step: str = "",
+    /// The failing step's captured output, trimmed for display.
+    pub brief: str = "",
+    pub run_got: str = "",
+    pub run_want: str = "",
+}
+
+/// Trims each line's edges and the whole string's, so expected and actual
+/// output compare without trailing-whitespace fights (the ziglings rule).
+pub fn tidy(text: str) -> str {
+    let lines = text.split("\n")
+    let trimmed = lines.map { l => l.trim() }
+    std.text.join(trimmed, "\n").trim()
+}
+
+/// `blood check`, `blood test`, or `blood run` inside `cwd`, output captured.
+fn blood_step(program: str, verb: str, cwd: str) -> std.sys.Output needs { std.sys.Process } fails { std.sys.IoError } {
+    let cmd = std.sys.command(program)
+    std.sys.arg(mut cmd, verb)
+    cmd.cwd = cwd.clone()
+    std.sys.Process.run_status(cmd)?
+}
+
+pub fn exit_code(status: std.sys.Exit) -> u8 {
+    match status {
+        .Code { code } => code,
+        _ => 255u8,
+    }
+}
+
+/// The output a failing step showed, stdout first, so the learner reads what
+/// the compiler actually said, unfiltered.
+fn brief(out: std.sys.Output) -> str {
+    let head = out.stdout.trim()
+    let tail = out.stderr.trim()
+    let s = ""
+    if head.len() > 0u64 {
+        s.push(head)
+    }
+    if head.len() > 0u64 && tail.len() > 0u64 {
+        s.push("\n")
+    }
+    if tail.len() > 0u64 {
+        s.push(tail)
+    }
+    s
+}
+
+/// The whole judgement for one vessel: `blood check` first, then `blood test`,
+/// and for run-kind vessels `blood run` must print the expected text.
+pub fn verify(v: Vessel, work_dir: str, program: str) -> Verdict needs { std.sys.Process } fails { std.sys.IoError } {
+    let dir = std.path.join(work_dir, v.name)
+    let out = blood_step(program, "check", dir)?
+    if exit_code(out.status) != 0u8 {
+        return Verdict { ok: false, failed_step: "check", brief: brief(out) }
+    }
+    let out = blood_step(program, "test", dir)?
+    if exit_code(out.status) != 0u8 {
+        return Verdict { ok: false, failed_step: "test", brief: brief(out) }
+    }
+    if v.run_expected is .Some(want) {
+        let out = blood_step(program, "run", dir)?
+        if exit_code(out.status) != 0u8 {
+            return Verdict { ok: false, failed_step: "run", brief: brief(out) }
+        }
+        let got = tidy(out.stdout)
+        let want_clean = tidy(want)
+        if got != want_clean {
+            return Verdict { ok: false, failed_step: "run", run_got: got, run_want: want_clean }
+        }
+    }
+    Verdict { ok: true }
+}

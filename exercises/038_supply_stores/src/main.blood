@@ -1,0 +1,79 @@
+namespace supply_stores
+
+//
+// Chapter five. The Heart trusts you now, and hands you the
+// tour every drop takes: the Organs — the Body's standard
+// library, the parts that do the everyday work.
+//
+// First, the supply stores: great larders where the Body keeps
+// what it must hand out in ORDER. A store is a Vec<T> — one
+// shelf after another, counted from zero.
+//
+
+//
+// A store begins empty and fills shelf by shelf:
+//
+//     let store: Vec<u64> = []     // the empty literal
+//     store.push(move 4u64)        // mut: push(move x)
+//     store.pop()?                 // fails { std.NotFound }
+//
+// Reaching a shelf is where drops split. The quiet reach,
+// `store.get(i)?`, names its ache honestly — it fails
+// { std.NotFound } and hands over a copy; the gentler
+// `store.get_view(i)` answers an Option without copying.
+//
+// The bare reach, `store[i]`, makes no promise at all: past
+// the end it does not ache — it TRAPS (bounds_check), and a
+// trap is a wound, not a message. Auntie Artery's version:
+// "Reach with get, or bleed."
+//
+// This storekeeper was taught by the clots, and reaches bare.
+// Restore the quiet reach.
+//
+
+// Fill a store with the morning supplies.
+pub fn morning_store() -> Vec<u64> {
+    let store: Vec<u64> = []
+    store.push(move 3u64)
+    store.push(move 7u64)
+    store.push(move 11u64)
+    store
+}
+
+// Hand over what one shelf holds — or ache, if it holds none.
+pub fn draw(store: Vec<u64>, shelf: u64) -> u64 fails { std.NotFound } {
+    store[shelf]    // ???
+}
+
+// The gentler question: what does the shelf hold, if anything?
+pub fn peek(store: Vec<u64>, shelf: u64) -> Option<view u64> {
+    store.get_view(shelf)
+}
+
+pub fn main() -> u8 {
+    if morning_store().len() == 3u64 { 0u8 } else { 1u8 }
+}
+
+test "a store hands over what a shelf holds" {
+    let store = morning_store()
+    assert draw(store, 0u64)? == 3u64
+    assert draw(store, 2u64)? == 11u64
+}
+
+test "an empty shelf is an ache, not a wound" {
+    let store = morning_store()
+    let caught = try {
+        draw(store, 3u64)?
+        "handed something"
+    } catch {
+        std.NotFound { .. } => "an ache, cleanly named"
+    }
+    assert caught == "an ache, cleanly named"
+}
+
+test "the quiet reach answers none for an empty shelf" {
+    let store = morning_store()
+    let held = peek(store, 1u64)
+    if held is .Some(v) { assert v == 7u64 } else { assert false }
+    assert peek(morning_store(), 9u64) is .None
+}

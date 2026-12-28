@@ -1,0 +1,3 @@
+The Body knows these two names only through their enum, and it says
+so right in the refusal — read the hint line. One character in front
+of each variant turns them back into values.

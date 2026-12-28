@@ -1,0 +1,61 @@
+namespace precious_handles
+
+//
+// "The last rule of circulation," says Auntie Artery, "is
+// about what you OWE. Some shapes in the Body are linear:
+// precious handles that must be given back to the Body —
+// exactly once. Nothing lost, nothing twice-owned, nothing
+// abandoned."
+//
+// A Channel is a little vein between two points, and it is
+// linear:
+//
+//     let ch = std.sync.Channel.new<u64>(0)   // capacity 0: endless
+//     ch.send(5)                              // a value enters
+//     match ch.try_recv() { ... }             // a value leaves
+//     std.sync.Channel.release(move ch)       // the vein is closed: paid
+//
+// Hold one without paying and the Body refuses the whole
+// vessel while checking it: linear_not_consumed. And every
+// exit path must pay — the debt follows the handle to the
+// last door it might leave through.
+//
+// (When you must trade a held value for a fresh one without
+// letting go of the place, the elders use std.mem.take and
+// std.mem.replace — the escape hatch. Mentioned, not
+// demonstrated. Not yet.)
+//
+// The clot below lost the payment: the vein is opened, a
+// pulse crosses, and the handle is never given back.
+// Un-block the flow — pay the Body, exactly once.
+//
+
+/// Let one pulse cross the little vein, then release the
+/// handle back to the Body — exactly once, on the only
+/// exit path there is.
+fn hand_off(pulse: u64) -> u64 {
+    let ch = std.sync.Channel.new<u64>(0)
+    ch.send(pulse)
+    let heard: u64 = match ch.try_recv() {
+        .Ok(v) => v,
+        .Err(_) => 0,
+    }
+    // ???
+    heard
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let heard = hand_off(72)
+        std.sys.Stdio.write_out("across the vein: $heard; the handle released\n")?
+    }
+}
+
+test "a pulse crosses and the handle is released" {
+    assert hand_off(9) == 9
+}
+
+test "every call pays its own debt" {
+    assert hand_off(0) == 0
+    assert hand_off(70) == 70
+}

@@ -1,0 +1,64 @@
+namespace finer_flow
+
+//
+// The fifth slate: FINER FLOW. The elders do not only ask which kind
+// of cell a drop carries — they ask how fast it beats, and whether
+// two scouts tell the same story. Their questions are patterns.
+//
+//   * BINDING      — a pattern can hold a field out for the arm to use:
+//                        Pulse { rate, .. }     // binds `rate`, skips the rest
+//   * GUARDS       — `if rate > 100` is asked after the pattern matches;
+//                    guards only read what the pattern bound.
+//   * ALTERNATIVES — `A | B => ..` gives two shapes one arm, as long
+//                    as both bind the same names.
+//   * TUPLES       — match several values at once:
+//                        match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }
+//
+// A clot has gnawed one arm below: its question survived, but the
+// binding that fed it is gone. The Body will name what the arm can
+// no longer see — restore what the guard reads.
+//
+
+struct Pulse {
+    rate: u64,
+    steady: bool = true,
+}
+
+/// The reading an elder gives a pulse.
+fn verdict(p: Pulse) -> str {
+    match p {
+        // ??? the clot gnawed the binding out of this arm's pattern
+        Pulse { .. } if rate > 100u64 => "racing",
+        Pulse { rate, .. } if rate < 60u64 => "faint",
+        _ => "steady",
+    }
+}
+
+/// What two scouts agree on: the sum when both saw, the lone word
+/// when one did, and silence otherwise.
+fn agreement(a: Option<u64>, b: Option<u64>) -> u64 {
+    match (a, b) {
+        (.Some(x), .Some(y)) => x + y,
+        (.Some(x), .None) | (.None, .Some(x)) => x,
+        _ => 0u64,
+    }
+}
+
+pub fn main() -> u8 {
+    let v = verdict(Pulse { rate: 120u64 })
+    let n = agreement(.Some(3u64), .Some(4u64))
+    if v == "racing" { n.to_u8() } else { 0u8 }
+}
+
+test "guards read the fields the pattern bound" {
+    assert verdict(Pulse { rate: 120u64 }) == "racing"
+    assert verdict(Pulse { rate: 50u64 }) == "faint"
+    assert verdict(Pulse { rate: 72u64 }) == "steady"
+}
+
+test "tuple arms and alternatives share one body" {
+    assert agreement(.Some(3u64), .Some(4u64)) == 7u64
+    assert agreement(.Some(9u64), .None) == 9u64
+    assert agreement(.None, .Some(2u64)) == 2u64
+    assert agreement(.None, .None) == 0u64
+}

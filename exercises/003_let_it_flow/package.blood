@@ -1,0 +1,5 @@
+Package {
+    name: "let_it_flow"
+    entry: "let_it_flow.main"
+    toolchain: "0.0.25"
+}

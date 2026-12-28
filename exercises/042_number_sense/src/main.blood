@@ -1,0 +1,62 @@
+namespace number_sense
+
+//
+// Words come off the tissue as str — but the Body's gauges
+// speak in NUMBERS, and somebody must translate. That organ
+// is number sense: reading numbers out of tissue, and keeping
+// them inside their shapes.
+//
+
+//
+// Reading a number is honest about its aches:
+//
+//     std.num.parse_u64(s)   // fails { std.Malformed, std.Overflow }
+//
+// "42" reads as 42. A smudge ("n/a") raises std.Malformed;
+// a value too large for the shape raises std.Overflow.
+// Choose with `std.num.min(a, b)` and `max(a, b)`; hold a
+// value between two lines with `std.num.clamp(x, lo, hi)`.
+//
+// And the law every drop learns the hard way: there is no
+// `as` in Blood. Conversions like `.to_u8()` WRAP silently —
+// 300u64.to_u8() is 44, not an ache. The organ's law: clamp
+// FIRST, convert second.
+//
+// This gauge reader survives a smudge but not a wrap — it
+// converts with no line to hold the reading. Give it one.
+//
+
+// Read one gauge from tissue text: a smudge aches; a reading
+// past the gauge's line holds at 255.
+pub fn read_gauge(text: str) -> u8 fails { std.Malformed, std.Overflow } {
+    let raw = std.num.parse_u64(text)?
+    raw.to_u8()    // ???
+}
+
+pub fn main() -> u8 {
+    if std.num.min(3u64, 9u64) == 3u64 && std.num.max(3u64, 9u64) == 9u64 {
+        0u8
+    } else {
+        1u8
+    }
+}
+
+test "a calm reading passes through" {
+    assert read_gauge("72")? == 72u8
+    assert read_gauge("0")? == 0u8
+}
+
+test "a reading past the line holds at the line" {
+    assert read_gauge("300")? == 255u8
+}
+
+test "a smudged reading is an ache, not a number" {
+    let caught = try {
+        read_gauge("n/a")?
+        "a number"
+    } catch {
+        std.Malformed { .. } => "an ache, cleanly named"
+        std.Overflow { .. } => "an ache, cleanly named"
+    }
+    assert caught == "an ache, cleanly named"
+}

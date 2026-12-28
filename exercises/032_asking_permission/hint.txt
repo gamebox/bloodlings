@@ -1,0 +1,1 @@
+The refusal sits at the reach itself: the call needs `std.sys.Clock`, and `stamp` does not hold it. There is no ambient clock anywhere in the Body — the ask must ride the signature, in the same seat an ache's `fails` row rides. The roots below already give; only the asking is missing.

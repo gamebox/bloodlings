@@ -1,0 +1,1 @@
+The Body catches the spill: `continue` passes fewer values than the loop holds. The pump's header carries TWO loop values — stroke and beats — and every stroke must hand the whole brigade forward, in order.

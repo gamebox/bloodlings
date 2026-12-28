@@ -1,0 +1,5 @@
+Package {
+    name: "soft_landing"
+    entry: "soft_landing.main"
+    toolchain: "0.0.25"
+}

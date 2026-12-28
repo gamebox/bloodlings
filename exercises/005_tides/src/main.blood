@@ -1,0 +1,49 @@
+namespace tides
+
+//
+// The Body keeps tides: great slow counts that rise, and rise —
+// and past the top of a count there is no cliff. The water finds
+// the bottom and rises again. But only in a vessel that has TOLD
+// the tide it may turn.
+//
+// Arithmetic in Blood is honest by default: `+`, `-`, `*` and
+// unary `-` all trap on overflow, and the trap is named
+// integer_overflow. The Body refuses to wrap a count in silence.
+//
+// A function asks for the tide's permission with an attribute:
+//
+//     @overflow(wrap)
+//     pub fn tide_after(at: u64, waves: u64) -> u64 {
+//         at + waves        // wraps, like water going round
+//     }
+//
+// Inside that one function, arithmetic wraps. (The default is
+// @overflow(trap); a tide divided by zero traps no matter what a
+// vessel says.) Auntie Artery, who has seen every tide there is,
+// puts it plainly: past the top the water finds the bottom — but
+// only where the vessel says it may.
+//
+// This vessel counts the tide's turning. But the clot has torn the
+// permission away, and the count now traps where it should turn.
+// Restore the attribute, and let the tide go round.
+//
+
+// ???  the permission was torn away
+pub fn tide_after(at: u64, waves: u64) -> u64 {
+    at + waves
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let risen = tide_after(3u64, 4u64)
+        std.sys.Stdio.write_out("the tide rises to $risen\n")?
+    }
+}
+
+test "small tides add plainly" {
+    assert tide_after(3u64, 4u64) == 7u64
+}
+
+test "past the top, the tide finds the bottom" {
+    assert tide_after(std.u64.MAX, 2u64) == 1u64
+}

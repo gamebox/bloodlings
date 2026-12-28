@@ -1,0 +1,1 @@
+Run the vessel, then read the woven line closely: it weaves the whole cell and then appends ".organ" as literal text. A bare $name weaves only the name — anything longer than a name needs braces around it.

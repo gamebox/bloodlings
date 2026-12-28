@@ -1,0 +1,69 @@
+namespace marrow_quiz
+
+//
+// The Marrow's final exam.
+//
+// Thirteen lessons hang in the hall — the shapes of cells, the
+// grammar of matching, options and results, the rhythms of flow.
+// Four clots stand between you and graduation, and the Heart has
+// come to watch: faint, ancient, and quietly proud.
+//
+// The Body will tell you where each clot hurts. Dissolve all
+// four, and the Marrow counts you a graduate of its school.
+//
+
+// A pulse is either faint, or strong at some bpm. (A sole named
+// field rides at position 0: `.Strong(72u64)`.)
+@derive(Copy, Eq, Show) pub enum Pulse { Faint, Strong { bpm: u64 } }
+
+// Rite one — the opening pulse: Strong, carrying 72 bpm.
+pub fn opening_pulse() -> Pulse {
+    .Strong()   // ???
+}
+
+// Rite two — describe any pulse. Every kind must be named.
+pub fn describe(p: Pulse) -> str {
+    match p {
+        .Strong(bpm) => "strong at $bpm",
+        // ???
+    }
+}
+
+// Rite three — the rite counts itself: 0 + 1 + ... + n.
+// Every stroke passes ALL the loop's state forward.
+pub fn rite_total(n: u64) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i > n { break acc }
+        continue(i + 1u64)   // ???
+    }
+}
+
+// Rite four — the closing count, one beat per cycle, through n.
+pub fn closing_beats(n: u64) -> u64 {
+    let total = 0u64
+    for i in 1..n {   // ???
+        total = total + i
+    }
+    total
+}
+
+pub fn main() -> u8 {
+    let proof = rite_total(9u64)
+    if proof == 45u64 { 0u8 } else { 1u8 }
+}
+
+test "the opening pulse is strong at 72" {
+    assert describe(opening_pulse()) == "strong at 72"
+}
+
+test "a faint pulse is named too" {
+    assert describe(.Faint) == "faint"
+}
+
+test "the rite totals its cycles" {
+    assert rite_total(4u64) == 10u64
+}
+
+test "ten closing cycles carry 55 beats" {
+    assert closing_beats(10u64) == 55u64
+}

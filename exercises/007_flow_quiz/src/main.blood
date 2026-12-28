@@ -1,0 +1,61 @@
+namespace flow_quiz
+
+//
+// Six vessels now flow behind you, and the Heart has felt every
+// one. It offers you your first field check: one small reporting
+// vessel with four clots in it — four kinds you have already
+// dissolved. Nothing here is new. Only you, and the Body's voice.
+//
+//     a garbled whole name       (you learned names in 002)
+//     a count without a shape    (004)
+//     the old words              (003)
+//     a choice missing an arm    (006)
+//
+// The Body names one clot at a time; mend it and listen again.
+// When the report below reads true, First Flow is yours.
+//
+
+// The morning line of the field report.
+pub fn gate_line(parts: Vec<str>) -> str {
+    std.strings.join(parts, ": ")    // ???  a garbled whole name
+}
+
+// How many drops the gate counted this morning.
+pub fn gate_report() -> str {
+    let drops = 12                   // ???  a count without a shape
+    "$drops drops passed the gate"
+}
+
+// What the carrier holds after both legs of its run.
+pub fn carry_total(left: u64, right: u64) -> u64 {
+    let mut total: u64 = left        // ???  the old words
+    total = total + right
+    total
+}
+
+// The word for the water's height.
+pub fn tide_word(height: u64) -> str {
+    let word = if height >= 80u64 { "high" }    // ???  a choice missing an arm
+    word
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("field check: first flow\n")?
+    }
+}
+
+test "the gate line reads true" {
+    let parts: Vec<str> = ["heart", "steady"]
+    assert gate_line(parts) == "heart: steady"
+}
+
+test "the morning counts read true" {
+    assert gate_report() == "12 drops passed the gate"
+    assert carry_total(3u64, 4u64) == 7u64
+}
+
+test "both tides are named" {
+    assert tide_word(90u64) == "high"
+    assert tide_word(40u64) == "low"
+}

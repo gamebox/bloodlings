@@ -1,0 +1,54 @@
+namespace where_to_flow
+
+//
+// The fourth slate: WHERE TO FLOW. From the Marrow a drop may set
+// out through an artery, return through a vein, or slip through a
+// capillary — and the Body insists a drop can name them all.
+//
+// `match` chooses by kind, one arm per path, and two laws hold it
+// together:
+//
+//   * EXHAUSTIVE — every variant is covered, or a final `_` arm
+//     catches the rest. A match that misses a path leaves a drop
+//     stalled in the dark, so the Body refuses to let it flow.
+//   * AN EXPRESSION — a match hands back a value, so it can stand
+//     anywhere a value can: `let w = match c { .. }`.
+//
+// One corridor has gone dark in the ledger below. The Body will name
+// the path nobody covered — give it its arm, and the flow completes.
+//
+
+enum Channel {
+    Artery,
+    Vein,
+    Capillary,
+}
+
+/// How wide each channel runs, in the Marrow's ledger.
+fn width(c: Channel) -> u64 {
+    match c {
+        .Artery => 3u64,
+        // ??? one corridor has gone dark here
+        .Capillary => 1u64,
+    }
+}
+
+pub fn main() -> u8 {
+    width(Channel.Capillary).to_u8()
+}
+
+test "every channel has a width" {
+    assert width(.Artery) == 3u64
+    assert width(.Vein) == 2u64
+    assert width(.Capillary) == 1u64
+}
+
+test "a match in a let is still just a value" {
+    let c = Channel.Vein
+    let words: str = match c {
+        .Artery => "out",
+        .Vein => "back",
+        .Capillary => "through",
+    }
+    assert words == "back"
+}

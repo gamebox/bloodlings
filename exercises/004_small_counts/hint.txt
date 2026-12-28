@@ -1,0 +1,1 @@
+One literal was pressed without a shape, so the Body cannot count it — the very trap the comments above describe. Give it a type from context: annotate a binding or suffix the literal. The Marrow counts this one wide.

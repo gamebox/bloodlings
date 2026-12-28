@@ -1,0 +1,5 @@
+Package {
+    name: "where_to_flow"
+    entry: "where_to_flow.main"
+    toolchain: "0.0.25"
+}

@@ -1,0 +1,64 @@
+namespace carrying_payloads
+
+//
+// The third slate: some kinds of cells CARRY things. The Marrow marks
+// every lesson it finishes, and each mark holds what it needs —
+// a level, a place, a note — in the shape its kind declared.
+//
+// An enum variant's payload is fixed at its declaration, and each
+// shape has exactly one way to be written:
+//
+//   * a unit variant is just its name:            .Blank
+//   * a sole field sits at position 0:            .Level(4)
+//   * several positional fields keep their order: .Pt(3, 4)
+//   * named fields are given by name, in braces:  .Note { tag: "ok", loud: false }
+//
+// The shapes do not mix: a variant declared with braces cannot be
+// squeezed into parentheses, nor pried out of them. A clot has
+// crushed one mark below into the wrong shape — the Body will say
+// what that variant wanted. Restore the form it was declared with.
+//
+
+enum Mark {
+    Blank,
+    Level(u64),
+    Pt(i64, i64),
+    Note { tag: str, loud: bool },
+}
+
+/// The Marrow's stamp when a lesson is done: a loud note.
+fn stamp() -> Mark {
+    // ??? the clot squeezed a braced payload into parentheses
+    .Note("done", true)
+}
+
+/// Read a mark out loud, the way the elders do.
+fn read(m: Mark) -> str {
+    match m {
+        .Blank => "(blank slate)",
+        .Level(n) => "level $n",
+        .Pt(x, y) => "at ($x, $y)",
+        .Note { tag, loud } => if loud { "NOTE: $tag" } else { "note: $tag" },
+    }
+}
+
+pub fn main() -> u8 {
+    let marks: Vec<Mark> = [.Blank, .Level(2u64), .Pt(1i64, 5i64), stamp()]
+    let said: u64 = 0u64
+    for m in marks {
+        if read(m) != "" { said = said + 1u64 }
+    }
+    said.to_u8()
+}
+
+test "units, sole fields, and positional fields" {
+    assert read(.Blank) == "(blank slate)"
+    assert read(.Level(4u64)) == "level 4"
+    assert read(.Pt(3i64, 4i64)) == "at (3, 4)"
+}
+
+test "named fields are given by name, in braces" {
+    let s: Mark = stamp()
+    assert read(s) == "NOTE: done"
+    assert read(.Note { tag: "flow", loud: false }) == "note: flow"
+}

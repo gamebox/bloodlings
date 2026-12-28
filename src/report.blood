@@ -1,0 +1,112 @@
+namespace bloodlings
+
+/// The Heart's voice: every string the runner shows, with optional ANSI paint.
+/// One quiet flag (NO_COLOR, `--no-color`, or a plain pipe) silences every escape.
+pub struct Voice {
+    quiet: bool
+}
+
+pub fn Voice.new(quiet: bool) -> Voice {
+    Voice { quiet: quiet }
+}
+
+/// Honors NO_COLOR (no-color.org) unless a pipe-less dreamland says otherwise.
+pub fn Voice.detect() -> Voice needs { std.sys.Env } {
+    let no = std.sys.Env.var("NO_COLOR")
+    let quiet = no is .Some(v) && v.len() > 0
+    Voice { quiet: quiet }
+}
+
+/// `true` when either the environment or the learner asked for silence.
+pub fn Voice.quiet_with(override: bool) -> Voice needs { std.sys.Env } {
+    let base = Voice.detect()
+    Voice { quiet: base.quiet || override }
+}
+
+fn Voice.paint(s: Voice, code: str, text: str) -> str {
+    if s.quiet {
+        text.clone()
+    } else {
+        "\x1b[${code}m${text}\x1b[0m"
+    }
+}
+
+pub fn Voice.red(s: Voice, text: str) -> str {
+    s.paint("31", text)
+}
+
+pub fn Voice.green(s: Voice, text: str) -> str {
+    s.paint("32", text)
+}
+
+pub fn Voice.yellow(s: Voice, text: str) -> str {
+    s.paint("33", text)
+}
+
+pub fn Voice.dim(s: Voice, text: str) -> str {
+    s.paint("2", text)
+}
+
+pub fn Voice.bold(s: Voice, text: str) -> str {
+    s.paint("1", text)
+}
+
+pub fn Voice.red_bold(s: Voice, text: str) -> str {
+    s.paint("31;1", text)
+}
+
+pub fn Voice.green_bold(s: Voice, text: str) -> str {
+    s.paint("32;1", text)
+}
+
+/// The Bloodlings sigil, shown whenever the Heart starts beating.
+pub fn logo() -> str {
+    "            _
+           / \\
+          /   \\
+         /  o  \\
+        ( o   o )
+         \\  v  /
+          \\   /
+           \\_/
+     B L O O D L I N G S
+
+     \"Look out! Broken vessels below!\"
+"
+}
+
+/// How to summon the Heart, printed on a usage mistake.
+pub fn usage() -> str {
+    "the Heart listens for:
+
+    blood run                    walk the vessels in order, one clot at a time
+    blood run -- --only N        check vessel N only
+    blood run -- --start N       begin at vessel N
+    blood run -- --random        a vessel of the Heart's choosing
+    blood run -- --list          every vessel, numbered and named
+    blood run -- --reset         forget all progress (start over)
+    blood run -- --logo          just the sigil
+    blood run -- --healed        verify the healed copies under patches/healed
+                                 (path override: --healed-path DIR)
+    blood run -- --no-color      no ANSI paint, whatever the terminal says
+
+Learn more: blood guide list — and README.md for the story so far."
+}
+
+/// Ziglings-style progress bar: `[####>----] 12/51`.
+pub fn bar(done: u64, total: u64) -> str {
+    let width: u64 = 40u64
+    let safe: u64 = if total == 0u64 { 1u64 } else { total }
+    let filled: u64 = (done * width) / safe
+    let cells = ""
+    for i in 0..width {
+        if i < filled {
+            cells.push("#")
+        } else if i == filled {
+            cells.push(">")
+        } else {
+            cells.push("-")
+        }
+    }
+    "[$cells] $done/$total"
+}

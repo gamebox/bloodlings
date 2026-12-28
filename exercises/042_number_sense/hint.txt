@@ -1,0 +1,1 @@
+The failing test says 44 where it wants 255 — and the teaching comments explain exactly how 300 becomes 44: .to_u8() wraps instead of aching. There is a call that holds a value between two lines; put it to work before the conversion.

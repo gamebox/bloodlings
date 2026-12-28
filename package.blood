@@ -1,0 +1,7 @@
+/// The Heart of Bloodlings: the runner that pumps learners from vessel to vessel.
+/// A tiny Blood program that shells out to `blood` for each exercise package.
+Package {
+    name: "bloodlings"
+    entry: "bloodlings.main"
+    toolchain: "0.0.25"
+}

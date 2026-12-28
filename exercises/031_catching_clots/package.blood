@@ -1,0 +1,5 @@
+Package {
+    name: "catching_clots"
+    entry: "catching_clots.main"
+    toolchain: "0.0.25"
+}

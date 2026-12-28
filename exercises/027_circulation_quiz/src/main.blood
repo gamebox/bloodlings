@@ -1,0 +1,103 @@
+namespace circulation_quiz
+
+//
+// The Heart itself summons you. Auntie Artery stands at its
+// side, arms crossed, saying nothing at all — which is how
+// you know this one matters.
+//
+// "Bloodling," the Heart says. "The Circulation Rules are
+// four, and you have walked them all: reading without
+// taking, changing with both halves of the promise, giving
+// away for true, and pressing twins when two homes must
+// own one name — and the debts, paid exactly once. Show me
+// each rule in a small vessel, and the Rules are yours."
+//
+// Four clots, four lessons. Each is one small repair: a
+// word, a refill, a twin, a payment. The Body will name
+// each hurt; you bring each cure. Auntie's last word on
+// the subject: "Declare what you take, and give back what
+// you took."
+//
+
+/// RULE ONE, changing: the log takes a beat in place.
+fn log_beat(log: Vec<u64>, bpm: u64) {
+    // ???
+    log.push(bpm)
+}
+
+/// RULE TWO, giving: a sum is taken from a sheet given
+/// away entirely — and the emptied place refills for the
+/// next watch, fresh and empty.
+fn sum_of(move sheet: Vec<u64>) -> u64 {
+    let total: u64 = 0
+    for x in sheet {
+        total = total + x
+    }
+    total
+}
+
+fn fresh_sheet() -> (u64, u64) {
+    let sheet = Vec.new<u64>()
+    sheet.push(6)
+    let sum = sum_of(move sheet)
+    // ???
+    (sum, sheet.len())
+}
+
+/// RULE THREE, keeping: the registry keeps a twin of the
+/// name, and the original still flows home.
+fn enroll(move name: str) -> (Map<str, u64>, str) {
+    let registry = Map.new<str, u64>()
+    let width = name.len()
+    // ???
+    registry.insert(name, width)
+    (registry, name)
+}
+
+/// RULE FOUR, paying: a pulse crosses a precious vein and
+/// the handle is released — exactly once.
+fn hand_off(pulse: u64) -> u64 {
+    let ch = std.sync.Channel.new<u64>(0)
+    ch.send(pulse)
+    let heard: u64 = match ch.try_recv() {
+        .Ok(v) => v,
+        .Err(_) => 0,
+    }
+    // ???
+    heard
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let log = Vec.new<u64>()
+        log_beat(mut log, 72)
+        let (sum, fresh) = fresh_sheet()
+        let (registry, name) = enroll("aorta")
+        let heard = hand_off(5)
+        std.sys.Stdio.write_out("the four rules flow: ${log.len()}, $sum, ${registry.len()}, $heard — and $name never spilled, the fresh page holds $fresh\n")?
+    }
+}
+
+test "rule one: a beat is written into the log" {
+    let log = Vec.new<u64>()
+    log_beat(mut log, 64)
+    log_beat(mut log, 72)
+    assert log[0] == 64
+    assert log[1] == 72
+}
+
+test "rule two: the sum is taken, the sheet refills empty" {
+    let sheet = fresh_sheet()
+    assert sheet.0 == 6
+    assert sheet.1 == 0
+}
+
+test "rule three: the registry keeps a twin of the name" {
+    let (registry, name) = enroll("aorta")
+    assert registry.contains("aorta")
+    assert name == "aorta"
+}
+
+test "rule four: the vein answers once and closes once" {
+    assert hand_off(5) == 5
+}

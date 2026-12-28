@@ -1,0 +1,5 @@
+Package {
+    name: "the_end"
+    entry: "the_end.main"
+    toolchain: "0.0.25"
+}

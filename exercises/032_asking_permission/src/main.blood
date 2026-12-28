@@ -1,0 +1,43 @@
+namespace asking_permission
+
+//
+// No vessel in the Body reaches quietly for the clock, the
+// tissue, or the screen. There is no ambient anything: a
+// function that uses a service must ASK for it, out loud, on
+// the `needs` row of its own signature — the ask rides the
+// signature the same way an ache does.
+//
+//     fn stamp(reading: u64) -> str needs { std.sys.Clock } {
+//         let beat = std.sys.Clock.now()
+//         "at beat $beat the reading was $reading"
+//     }
+//
+// Ask, and your callers can give. Ask for nothing, reach anyway,
+// and the Body refuses the reach on the spot: the call needs the
+// service, and the enclosing definition does not hold it.
+//
+// The ask has been pressed out of `stamp`. Restore it.
+//
+
+// A reading, stamped with the beat it was taken at.
+pub fn stamp(reading: u64) -> str {   // ???
+    let beat = std.sys.Clock.now()
+    "at beat $beat the reading was $reading"
+}
+
+pub fn main() -> u8 {
+    // Roots give what helpers ask for. `std.sys.Clock.Fixed` is
+    // the motionless clock: now() is always 0, on every machine,
+    // forever — so even main stays honest here.
+    provide { std.sys.Clock.Fixed } {
+        if stamp(72u64) == "at beat 0 the reading was 72" { 0u8 } else { 1u8 }
+    }
+}
+
+// A test is a root too: it wires its own veins.
+test "a stamped reading names its beat" {
+    provide { std.sys.Clock.Fixed } {
+        assert stamp(72u64) == "at beat 0 the reading was 72"
+        assert stamp(0u64) == "at beat 0 the reading was 0"
+    }
+}

@@ -1,0 +1,14 @@
+# Bloodlings working state
+.pulse
+answers/
+patches/healed/
+build/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+.blood/
+.DS_Store

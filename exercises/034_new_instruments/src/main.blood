@@ -1,0 +1,71 @@
+namespace new_instruments
+
+//
+// Six vessels of Pressure flow behind you, and the Heart has
+// stopped handing you its own instruments. It opens the
+// workshop door instead: down here, the deeper gauges are not
+// borrowed — they are DECLARED.
+//
+// A `service` is the shape of an instrument: an open interface
+// any package may promise. A `layer` is one working build of
+// it. And the workshop has one law:
+//
+//     needs  names the KIND of instrument  (the interface)
+//     provide names the BUILD you want      (the layer)
+//
+//     service Gauge { fn pressure(units: u64) -> u64 }
+//
+//     layer Gauge.Steady: Gauge {
+//         fn pressure(units: u64) -> u64 { units * 2u64 }
+//     }
+//
+// Helpers ask for the kind; roots (main, tests) wire the
+// build they want. Same asking, different builds — that is
+// the whole trick.
+//
+// But this vessel's helper asked for the maker's stamp
+// instead of the kind of instrument. The Body will refuse the
+// wording until it is the workshop's own. Restore the asking.
+//
+
+// The shape of the instrument: any build must answer this.
+service Gauge { fn pressure(units: u64) -> u64 }
+
+// A calm build: each unit pushes twice its weight.
+layer Gauge.Steady: Gauge {
+    fn pressure(units: u64) -> u64 { units * 2u64 }
+}
+
+// A tired build: it under-reads, half of what it truly feels.
+layer Gauge.Faint: Gauge {
+    fn pressure(units: u64) -> u64 { units / 2u64 }
+}
+
+// A helper asks for the KIND of instrument, never its maker.
+fn double_reading(units: u64) -> u64 needs { Gauge.Steady } {   // ???  the maker's stamp, not the kind
+    Gauge.pressure(units) + Gauge.pressure(units)
+}
+
+pub fn main() -> u8 {
+    provide { Gauge.Steady } {
+        if double_reading(3u64) == 12u64 { 0u8 } else { 1u8 }
+    }
+}
+
+test "the steady build pushes twice" {
+    provide { Gauge.Steady } {
+        assert Gauge.pressure(3u64) == 6u64
+    }
+}
+
+test "the faint build reads half" {
+    provide { Gauge.Faint } {
+        assert Gauge.pressure(6u64) == 3u64
+    }
+}
+
+test "helpers ask for the kind" {
+    provide { Gauge.Steady } {
+        assert double_reading(3u64) == 12u64
+    }
+}

@@ -1,0 +1,3 @@
+`Dark` on its own is not a name the Body knows — variants are values
+only through their enum. Where the return type already says which enum
+you mean, one character at the front makes it a value again.

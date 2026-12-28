@@ -1,0 +1,44 @@
+namespace first_pulse
+
+//
+// A bloodling you are: a small, bright drop of the Great Body,
+// pressed from the Marrow only this morning.
+//
+// The Body has fallen into the Great Sleep. Every vessel — every
+// little program that keeps it alive — has clotted shut.
+// This is your first one.
+//
+// In Blood there is no ambient I/O. A program cannot quietly reach
+// for the screen or the clock; it must be GIVEN the services it
+// uses. The root of the program does the giving, with `provide`:
+//
+//     pub fn main() fails { std.sys.IoError } {
+//         provide { std.sys.Host } {
+//             std.sys.Stdio.write_out("...")?
+//         }
+//     }
+//
+// `provide { std.sys.Host }` wires the machine's real services —
+// stdio, files, clock, more — and only the ones actually used are
+// ever built.
+//
+// But look at this vessel: the pulse cannot get out. Somewhere
+// between the Marrow and here, the wiring was torn away.
+// Restore the `provide` so the first pulse reaches the Body.
+//
+
+pub fn main() fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("the body stirs: a first pulse.\n")?
+}
+
+//
+// A small aside: tests are roots too, and they wire their own
+// services. This one gives itself a motionless clock, so the
+// assertion is the same on every machine, forever.
+//
+
+test "a taste of wiring" {
+    provide { std.sys.Clock.Fixed } {
+        assert std.sys.Clock.now() == 0u64
+    }
+}

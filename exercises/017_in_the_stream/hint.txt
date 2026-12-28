@@ -1,0 +1,1 @@
+The Body refuses the stir: `c` is only a read borrow, so writing to it is refused. The signature already holds the pen (`mut cells`) — the loop header just has to ask for it, the way the stream strokes up above show.

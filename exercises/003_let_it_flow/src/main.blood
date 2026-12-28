@@ -1,0 +1,44 @@
+namespace let_it_flow
+
+//
+// A vessel that cannot change is a clot. You are not a vessel;
+// you are a drop, and drops change all the time.
+//
+// In Blood, `let` is mutable by default. There is no `let mut` —
+// those words do not exist in the language. A local flows: assign
+// it with plain `=` as often as the journey needs:
+//
+//     let cargo: u64 = 4
+//     cargo = cargo + 2        // the drop picks up more
+//     cargo = cargo - 1        // and sets some down
+//
+// Locals rebind freely until someone borrows them; that law of
+// circulation waits for a later chapter. (Params are different —
+// a plain `x: T` param is a read borrow — but locals are yours.)
+//
+// Look at this drop's ledger, though: the clot has written the old
+// words, muttering of tongues where `let` must beg permission to
+// change. In Blood it needs none. Set the ledger right.
+//
+
+pub fn cargo_after(oxygen: u64, sugars: u64, platelets_given: u64) -> u64 {
+    let mut cargo: u64 = oxygen      // ???
+    cargo = cargo + sugars            // a sweet current adds sugar
+    cargo = cargo - platelets_given   // a wound takes its platelets
+    cargo                             // what the drop arrives with
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let arrived = cargo_after(10u64, 5u64, 3u64)
+        std.sys.Stdio.write_out("the drop arrives carrying $arrived\n")?
+    }
+}
+
+test "cargo changes as the drop flows" {
+    assert cargo_after(10u64, 5u64, 3u64) == 12u64
+}
+
+test "a drop may arrive empty" {
+    assert cargo_after(4u64, 0u64, 4u64) == 0u64
+}

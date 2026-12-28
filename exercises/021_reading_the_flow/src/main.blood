@@ -1,0 +1,65 @@
+namespace reading_the_flow
+
+//
+// Chapter Three begins: the Circulation Rules. Auntie
+// Artery meets you at the arch, brisk as ever.
+// "First law of flow, bloodling: ONE WRITER or MANY READERS.
+// This vessel teaches the readers' half. Watch closely."
+//
+// When a function only needs to LOOK at a value, its
+// parameter borrows it for reading — written plainly:
+//
+//     fn pulse_of(bpm: u64) -> u64 { bpm }
+//
+// and the call site says nothing at all, because reading is
+// the default grace:
+//
+//     pulse_of(72)
+//
+// Declare what you take, and give back what you took: you may
+// read a borrowed value forever — measure it, compare it,
+// build from it — but never WRITE it. It isn't yours.
+//
+// So how does new blood leave a read? Not by changing the
+// borrowed beat. COMPUTE a fresh value and RETURN it. The
+// neighbor keeps their pulse; you answer with a gift.
+//
+// Un-block this vessel the readers' way: the clot below
+// scribbles on a borrowed pulse. Feel the Body refuse the
+// write, then answer with a computed value instead — no
+// write access at all.
+//
+
+/// The pulse a neighbor should feel next: one beat stronger
+/// than theirs. `theirs` is only ever READ here.
+fn stronger_pulse(theirs: u64) -> u64 {
+    // ???
+    theirs = theirs + 1
+    theirs
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let neighbor: u64 = 71
+        let reply: u64 = stronger_pulse(neighbor)
+        std.sys.Stdio.write_out("their beat is $neighbor; the reply is $reply\n")?
+    }
+}
+
+//
+// The tests are the spec. Note what the second line of the
+// first test asserts: the neighbor's own beat never changes.
+// A read is answered, never overwritten.
+//
+
+test "a stronger pulse is returned, never taken" {
+    let neighbor: u64 = 71
+    let reply = stronger_pulse(neighbor)
+    assert reply == 72
+    assert neighbor == 71
+}
+
+test "any borrowed beat can be read" {
+    assert stronger_pulse(0) == 1
+    assert stronger_pulse(143) == 144
+}

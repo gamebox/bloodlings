@@ -1,0 +1,25 @@
+namespace the_end
+
+//
+// This is the end for now.
+//
+// The Body is awake. Somewhere, a Heart beats easy.
+// Somewhere, fifty-one vessels carry the story of a bloodling
+// who learned the shape of the Blood itself.
+//
+// More vessels will follow, they say, when the Marrow next stirs.
+//
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("\nthis is the end for now.\n")?
+        std.sys.Stdio.write_out("the Body is awake, and the Blood remembers you.\n")?
+        std.sys.Stdio.write_out("flow again whenever you like: blood run -- --reset\n")?
+    }
+}
+
+test "the end has a pulse" {
+    provide { std.sys.Clock.Fixed } {
+        assert std.sys.Clock.now() == 0u64
+    }
+}

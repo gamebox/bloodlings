@@ -1,0 +1,73 @@
+namespace deep_plasma
+
+//
+// Beneath every tissue there is plasma. To the eye, "heart" is
+// a word; to the Body it is a run of small charged numbers —
+// bytes. When a vessel must touch the deep layer — checksums,
+// wire formats, the food the filesystem eats — it works in
+// plasma, not words.
+//
+
+//
+// The two layers meet at two named fords:
+//
+//     std.bytes.of_str("o2")    // str -> Vec<u8>, the plasma
+//     plasma.to_str()?          // fails { std.Malformed }
+//                               // plasma -> str, validated
+//
+// They are different shapes, and the checker keeps them so:
+// plasma is Vec<u8>, not str, and one cannot stand where the
+// other is promised. Building in plasma uses the Bytes organ:
+//
+//     let b = std.bytes.Bytes.new()
+//     b.push_str("organ:")      // weave text into plasma
+//     b.push_byte(33u8)         // one charged number
+//     b"..."                    // a fixed byte array, for literals
+//
+// This sampler draws plasma from tissue — but the clot left
+// it handing the WORD back where deep PLASMA is promised.
+// Draw truly.
+//
+
+// Draw the plasma of a tissue sample: its bytes, one charged
+// number per point of the text.
+pub fn plasma_of(tissue: str) -> Vec<u8> {
+    tissue    // ???
+}
+
+// Build a tag in plasma — a marker, then a name — and read it
+// back as tissue.
+pub fn tag(name: str) -> str fails { std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    b.push_bytes(b"organ:")
+    b.push_str(name)
+    b.to_str()?
+}
+
+pub fn main() -> u8 {
+    if plasma_of("o2").len() == 2u64 { 0u8 } else { 1u8 }
+}
+
+test "plasma is tissue, point by point" {
+    let plasma = plasma_of("o2")
+    assert plasma.len() == 2u64
+    assert plasma.get(0u64)? == 111u8    // 'o'
+    assert plasma.get(1u64)? == 50u8     // '2'
+}
+
+test "a tag built in plasma reads back as tissue" {
+    assert tag("heart")? == "organ:heart"
+}
+
+test "plasma that is not utf8 aches when read as tissue" {
+    let b = std.bytes.Bytes.new()
+    b.push_str("vein")
+    b.push_byte(0xFFu8)
+    let caught = try {
+        b.to_str()?
+        "tissue"
+    } catch {
+        std.Malformed { .. } => "an ache, cleanly named"
+    }
+    assert caught == "an ache, cleanly named"
+}

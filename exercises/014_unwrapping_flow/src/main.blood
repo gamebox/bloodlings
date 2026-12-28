@@ -1,0 +1,65 @@
+namespace unwrapping_flow
+
+//
+// The seventh slate: UNWRAPPING THE MAYBE. A drop carrying an Option
+// may not drink the value inside it — first the maybe must be opened.
+// The Marrow teaches two ways, and each has its own character:
+//
+//   * ASKING — `if x is .Some(v) { .. } else { .. }` tests the shape
+//     and binds `v` for the arm. Its else is an ordinary else: it
+//     just takes the other path.
+//
+//         if x is .Some(v) { "held $v" } else { "nothing" }
+//
+//   * COMMITTING — `let .Some(v) = x else { .. }` binds `v` and lets
+//     the flow continue, OR runs the else arm. And that else arm is
+//     a door OUT: it must actually leave — `return`, `fail`, `break`,
+//     `continue` — because after it, `v` would not exist.
+//
+//         let .Some(v) = x else { return 0 }
+//         v + 1                        // safe: v exists here
+//
+// A clot has wedged the committing form below: its else arm stands
+// holding a value instead of leaving through the door. The Body will
+// say what the else of a binding must do — restore the exit.
+//
+
+/// The pressure a sensor read, when it read one.
+fn sensor(named: str) -> Option<u64> {
+    if named == "aortic" { .Some(120u64) } else { .None }
+}
+
+/// Say what the sensor saw: the asking form.
+fn report(named: str) -> str {
+    if sensor(named) is .Some(v) {
+        "reading $v"
+    } else {
+        "no reading"
+    }
+}
+
+/// The reading rounded down to tens, for the Marrow's ledger: the
+/// committing form. No reading, no line in the ledger.
+fn ledger(named: str) -> u64 {
+    // ??? the clot wedged this else arm shut: it stands holding a
+    // value where it was made to leave
+    let .Some(v) = sensor(named) else { 0u64 }
+    v / 10u64
+}
+
+pub fn main() -> u8 {
+    let lines: u64 = 0u64
+    if report("aortic") != "" { lines = lines + 1u64 }
+    lines = lines + ledger("aortic")
+    lines.to_u8()
+}
+
+test "asking binds v for the arm" {
+    assert report("aortic") == "reading 120"
+    assert report("sleepy") == "no reading"
+}
+
+test "committing binds v or leaves" {
+    assert ledger("aortic") == 12u64
+    assert ledger("sleepy") == 0u64
+}

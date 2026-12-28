@@ -1,0 +1,3 @@
+The ledger names three corridors but only prices two. A match must
+cover every path a drop could take — or finish with an arm that
+catches whatever remains.

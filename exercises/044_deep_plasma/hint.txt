@@ -1,0 +1,1 @@
+The checker refuses at the sampler: it promised plasma (Vec<u8>) and handed back a word (str). The comments above name the ford that crosses from tissue to plasma — the one that begins with std.bytes.

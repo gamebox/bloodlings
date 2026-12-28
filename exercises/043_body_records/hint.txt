@@ -1,0 +1,1 @@
+The refusal says std.json.decode raises std.json.Bad and it is not handled there. The signature already promises that ache to callers — give the call the one operator that passes a raised ache upward.

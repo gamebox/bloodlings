@@ -1,0 +1,3 @@
+The else of a bind-or-exit is not an alternate answer — it is the way
+out. After it runs, the bound name would not exist, so it may not
+simply hand back a value and fall through; say how the function leaves.

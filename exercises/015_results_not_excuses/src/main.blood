@@ -1,0 +1,74 @@
+namespace results_not_excuses
+
+//
+// The Marrow's reading-room, lesson fifteen. A vessel that takes
+// the Body's pulse must sometimes say "no reading" — and the
+// academy has no patience for excuses. It wants a result.
+//
+// There are two honest ways to carry a failure: raise the ache
+// (`fails`, from the halls below), or hold it as a value:
+// `Result<T, E>`.
+//
+
+//
+// A `Result<T, E>` is an either-cell: it holds `.Ok(v)` or
+// `.Err(e)` — never both, never neither. Build one with the
+// leading dot, like any enum value:
+//
+//     .Ok(72u64)                        // the good reading
+//     .Err(std.Malformed { at: 0u64 })  // the ache, named and carried
+//
+// Reading one is a match, and BOTH arms must be there:
+//
+//     match r {
+//         .Ok(v)  => v,
+//         .Err(e) => e.at,
+//     }
+//
+// And the bridge between the two worlds: `try { f()? }` with NO
+// catch lets a raise out, catches it at the door, and hands it
+// back as a Result value. Raise-world in, Result-world out.
+//
+
+// A strict reading: raises its ache when the word is not "72".
+pub fn strict_beats(word: str) -> u64 fails { std.Malformed } {
+    if word == "72" { 72u64 } else { fail std.Malformed { at: 0u64 } }
+}
+
+// The bridge: the same ache, carried as a value instead of raised.
+pub fn honest_beats(word: str) -> Result<u64, std.Malformed> {
+    try { strict_beats(word)? }
+}
+
+// A Result is a value like any other: hold it, pass it, match it.
+// Only a true reading counts its beats; an ache counts for none.
+pub fn counted_beats(words: Vec<str>) -> u64 {
+    let total = 0u64
+    for w in words {
+        let one = honest_beats(w)
+        let beats = match one {
+            .Ok(v) => v,
+            // ???
+        }
+        total = total + beats
+    }
+    total
+}
+
+pub fn main() -> u8 {
+    let proof = counted_beats(["72", "no", "72"])
+    if proof == 144u64 { 0u8 } else { 1u8 }
+}
+
+test "a good reading comes back Ok" {
+    assert honest_beats("72") == .Ok(72u64)
+}
+
+test "a bad reading comes back Err" {
+    assert honest_beats("no") == .Err(std.Malformed { at: 0u64 })
+}
+
+test "only true readings count their beats" {
+    assert counted_beats(["72", "no", "72"]) == 144u64
+    assert counted_beats([]) == 0u64
+}

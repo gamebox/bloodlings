@@ -1,0 +1,48 @@
+namespace whole_names
+
+//
+// Your first errand in the Body: carry a name out to the far
+// vessels. Not a nickname — the WHOLE name.
+//
+// Blood has no imports. Nothing is drawn quietly into your blood;
+// a name from another package is written out in full, with dots:
+//
+//     std.text.join(parts, ".")      std.sys.Clock.now()
+//
+// The prelude is the one exception: Vec, Map, Option and their kin
+// were pressed into you at the Marrow, and those names run bare.
+//
+// One custom more, while you are here: `pub` marks what a package
+// exports to others. An unmarked item is public only "for now" —
+// Blood wants you to say `pub` out loud when you mean it.
+//
+// This vessel assembles whole names for the Organs. But the clot
+// has garbled the path to the joining organ. Restore the true
+// name, and the words will flow.
+//
+
+pub fn whole_name(parts: Vec<str>) -> str {
+    std.strings.join(parts, ".")    // ???
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let organ: Vec<str> = ["std", "sys", "Clock"]
+        std.sys.Stdio.write_out("the organ answers to ${whole_name(organ)}\n")?
+    }
+}
+
+//
+// A small aside: the `Vec` above wears no `std.` — prelude names
+// are bare. The Organs are not.
+//
+
+test "the clock answers to its whole name" {
+    let parts: Vec<str> = ["std", "sys", "Clock"]
+    assert whole_name(parts) == "std.sys.Clock"
+}
+
+test "an empty name is still a name" {
+    let parts: Vec<str> = []
+    assert whole_name(parts) == ""
+}

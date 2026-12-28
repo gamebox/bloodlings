@@ -1,0 +1,70 @@
+namespace failure_cleanup
+
+//
+// Deeper still, the Body lets you stage real work: a report
+// half-written, waiting on one more reading before it is
+// finished. But half-made work is a wound. If the vessel
+// aches midway, whatever it staged must be unstaged — while
+// the first ache is still being felt, and without raising a
+// second one.
+//
+// `errdefer` is the undo that runs ONLY on failure:
+//
+//     errdefer remove_quietly(staged)
+//
+// It never runs on the happy path, so finished work survives.
+// And its action must not be able to fail — an undo cannot
+// itself be an ache. That is why the quiet cleaner below
+// catches its own failure and answers softly.
+//
+// This vessel's undo got greedy: it runs on every exit, the
+// happy ones included, and the finished report is swept away
+// with the failed ones. Give the undo its true timing.
+//
+
+// The quiet cleaner: unmake a page, and never raise about it.
+// It answers true when the page was unmade.
+fn remove_quietly(path: str) -> bool needs { std.sys.Fs } {
+    try { std.sys.Fs.remove(path)?; true } catch { std.sys.IoError { .. } => false }
+}
+
+// Stage the night report, then read the gauge tape that feeds
+// it. A garbled tape aches the whole watch — and the staging
+// is undone before the ache escapes.
+fn night_report(log: str, tape: str) -> () needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.write(log, b"staged")?
+    defer remove_quietly(log)   // ???  the undo runs on the happy exit too
+    let word = std.sys.Fs.read_text(tape)?
+    std.sys.Fs.write(log, std.bytes.of_str("logged: $word"))?
+}
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("tape.bin", b"72")?
+        night_report("night.log", "tape.bin")?
+        if std.sys.Fs.read_text("night.log")? == "logged: 72" { 0u8 } else { 1u8 }
+    }
+}
+
+test "a clean tape leaves the finished report" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("tape.bin", b"72")?
+        night_report("night.log", "tape.bin")?
+        assert std.sys.Fs.exists("night.log")?
+        assert std.sys.Fs.read_text("night.log")? == "logged: 72"
+    }
+}
+
+test "a garbled tape leaves no half-made report" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("tape.bin", b"\xff\xfe")?
+        let ached = try {
+            night_report("night.log", "tape.bin")?
+            false
+        } catch {
+            std.Malformed { .. } | std.sys.IoError { .. } => true
+        }
+        assert ached
+        assert std.sys.Fs.exists("night.log")? == false
+    }
+}

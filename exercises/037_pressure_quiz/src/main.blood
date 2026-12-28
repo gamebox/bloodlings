@@ -1,0 +1,80 @@
+namespace pressure_quiz
+
+//
+// The Heart leads you down past the warm chambers, to the deep
+// pressure lines that keep the Body's rhythm — and leaves you
+// there, alone with them. This is the Pressure graduation: one
+// small station, four clots, every lesson of the chapter.
+//
+// Auntie Artery passes on her way up. She does not stop. She
+// says it once: "Declare what you take, and give back what
+// you took."
+//
+//     a row that names an ache the line never feels  (028)
+//     a catch arm that passes the ache on             (031)
+//     a read that never asked the Body                (032)
+//     a handle that is never given back               (035)
+//
+// The Body names the first three where they hurt; the fourth
+// shows itself only in the flow. Mend all four, and the deep
+// lines are yours to keep.
+//
+
+// The ache of a pressure spike: felt, named, carried.
+pub struct Spike { reading: u64 }
+
+// The line judge: a steady line reports itself; a spike is an
+// ache the row must declare before it can be raised.
+pub fn judge(units: u64) -> str fails { std.sys.IoError } {   // ???  a row that names an ache the line never feels
+    if units > 90u64 { fail Spike { reading: units } }
+    "line steady at $units"
+}
+
+// The gauge tape reader: a garbled tape heals to the resting
+// reading (60), an over-scale one to the top of the scale.
+// The row declares the tape's worst case; the catch keeps it
+// from ever escaping.
+pub fn tape_reading(tape: str) -> u64 fails { std.Overflow } {
+    try { std.num.parse_u64(tape)? }
+    catch {
+        std.Malformed { .. } => 60u64,
+        _ => ?,   // ???  the arm that passes the ache on
+    }
+}
+
+// The station's page, read back whole.
+pub fn the_page(path: str) -> str fails { std.sys.IoError, std.Malformed } {   // ???  a read that never asked the Body
+    std.sys.Fs.read_text(path)?
+}
+
+// One note on the station's page. The handle is given back on
+// the only exit this watch has.
+pub fn note_line(path: str, line: str) -> () needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Truncate)?
+    // ???  a handle that is never given back
+    std.sys.Fs.write_all(fd, line)?
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("pressure check: the deep lines hold\n")?
+    }
+}
+
+test "the judge declares its spike" {
+    assert judge(72u64)? == "line steady at 72"
+    assert (judge(120u64) ?? "spike felt") == "spike felt"
+}
+
+test "the tape heals its garbles" {
+    assert tape_reading("72")? == 72u64
+    assert tape_reading("garbled")? == 60u64
+    assert tape_reading("999999999999999999999999")? == 999u64
+}
+
+test "the page carries the notes" {
+    provide { std.sys.MemFs } {
+        note_line("/deep.log", "72 steady\n")?
+        assert the_page("/deep.log")? == "72 steady\n"
+    }
+}

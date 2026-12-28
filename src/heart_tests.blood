@@ -1,0 +1,92 @@
+namespace bloodlings
+
+test "the progress bar fills by fraction" {
+    assert bar(0u64, 1u64) == "[>---------------------------------------] 0/1"
+    assert bar(1u64, 2u64) == "[####################>-------------------] 1/2"
+    assert bar(1u64, 1u64) == "[########################################] 1/1"
+}
+
+test "the progress bar survives an empty body" {
+    assert bar(0u64, 0u64) == "[>---------------------------------------] 0/0"
+}
+
+test "tidy trims every line and the whole text" {
+    assert tidy("  a  \n b \n\n") == "a\nb"
+    assert tidy("\n\nkeep  the middle\n") == "keep  the middle"
+    assert tidy("") == ""
+}
+
+test "numbered wants digits, an underscore, and a name" {
+    assert numbered("001_first_pulse") is .Some(_)
+    assert numbered("999_the_end") is .Some(_)
+    assert numbered("c") is .None
+    assert numbered("interlude") is .None
+}
+
+test "numbered reads the vessel's true number, not its zero padding" {
+    match numbered("042_organ_maps") {
+        .Some((n, _at)) => assert n == 42u64,
+        .None => assert false,
+    }
+}
+
+test "chapters honor the curriculum" {
+    assert chapter(1u64) == "First Flow"
+    assert chapter(7u64) == "First Flow"
+    assert chapter(8u64) == "The Marrow"
+    assert chapter(20u64) == "The Marrow"
+    assert chapter(21u64) == "Circulation Rules"
+    assert chapter(27u64) == "Circulation Rules"
+    assert chapter(28u64) == "Pressure"
+    assert chapter(37u64) == "Pressure"
+    assert chapter(38u64) == "The Organs"
+    assert chapter(45u64) == "The Organs"
+    assert chapter(46u64) == "Immune Response"
+    assert chapter(49u64) == "Immune Response"
+    assert chapter(50u64) == "The Waking"
+    assert chapter(999u64) == "The End"
+}
+
+test "each chapter knows its closing vessel" {
+    assert chapter_last(1u64) == 7u64
+    assert chapter_last(8u64) == 20u64
+    assert chapter_last(21u64) == 27u64
+    assert chapter_last(28u64) == 37u64
+    assert chapter_last(38u64) == 45u64
+    assert chapter_last(46u64) == 49u64
+    assert chapter_last(50u64) == 50u64
+    assert chapter_last(999u64) == 50u64
+}
+
+test "parse_flags understands every spell the learner may cast" {
+    let only = parse_flags(["--only", "12"])
+    assert only.only is .Some(n) && n == 12u64
+    let start = parse_flags(["--start", "3"])
+    assert start.start == 3u64
+    let healed = parse_flags(["--healed", "--no-color", "--random", "--list", "--logo", "--reset"])
+    assert healed.healed
+    assert healed.no_color
+    assert healed.random
+    assert healed.list
+    assert healed.logo
+    assert healed.reset
+    let plain = parse_flags([])
+    assert plain.only is .None
+    assert plain.start == 0u64
+    assert plain.bad == ""
+}
+
+test "parse_flags refuses unknown flags and missing numbers" {
+    assert parse_flags(["--wat"]).bad != ""
+    assert parse_flags(["--only"]).bad != ""
+    assert parse_flags(["--only", "twelve"]).bad != ""
+    assert parse_flags(["--start"]).bad != ""
+    assert parse_flags(["--healed-path"]).bad != ""
+}
+
+test "exit codes read straight from the status" {
+    assert exit_code(.Code { code: 3u8 }) == 3u8
+    assert exit_code(.Code { code: 0u8 }) == 0u8
+    assert exit_code(.Signal { number: 9u8 }) == 255u8
+    assert exit_code(.Unknown) == 255u8
+}

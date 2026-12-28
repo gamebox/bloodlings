@@ -1,0 +1,5 @@
+Package {
+    name: "changing_the_flow"
+    entry: "changing_the_flow.main"
+    toolchain: "0.0.25"
+}

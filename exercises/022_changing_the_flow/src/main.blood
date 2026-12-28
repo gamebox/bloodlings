@@ -1,0 +1,63 @@
+namespace changing_the_flow
+
+//
+// "Now the other half of the law," says Auntie Artery.
+// "ONE writer. When a vessel must CHANGE what it is given,
+// it must say so out loud — twice."
+//
+// Access is declared at BOTH ends of a call:
+//
+//     fn log_beat(mut beats: Vec<u64>, bpm: u64) { ... }
+//                     ^^^ exclusive borrow: this may write
+//
+//     log_beat(mut beats, 72)
+//                ^^^ the caller repeats the promise
+//
+// `mut x: T` in the signature tells every caller "this
+// function writes through," and `mut x` at the call site
+// answers "agreed — go ahead." One writer, said twice.
+// Neither half alone will do.
+//
+// And note what ISN'T here: no returned copy, no clone. The
+// change happens IN PLACE, through the exclusive borrow, in
+// the very place the caller lent.
+//
+// This clot forgot its half of the promise: the function
+// writes but never declared it. Restore the `mut` the write
+// demands — where DOES the write demand it?
+//
+
+/// Record one beat into the shared log, in place.
+fn log_beat(beats: Vec<u64>, bpm: u64) {
+    // ???
+    beats.push(bpm)
+}
+
+/// A short watch: one log, widened in place beat by beat.
+fn short_watch() -> Vec<u64> {
+    let beats = Vec.new<u64>()
+    log_beat(mut beats, 68)
+    log_beat(mut beats, 74)
+    beats
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let beats = short_watch()
+        std.sys.Stdio.write_out("the watch holds ${beats.len()} beats: ${beats[0]} then ${beats[1]}\n")?
+    }
+}
+
+test "a short watch collects its beats in place" {
+    let beats = short_watch()
+    assert beats.len() == 2
+    assert beats[0] == 68
+    assert beats[1] == 74
+}
+
+test "the caller's own place is the one that widens" {
+    let mine = Vec.new<u64>()
+    log_beat(mut mine, 90)
+    assert mine.len() == 1
+    assert mine[0] == 90
+}

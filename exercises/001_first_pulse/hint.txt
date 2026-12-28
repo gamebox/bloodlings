@@ -1,0 +1,1 @@
+The compiler says the call "needs std.sys.Stdio", which main does not hold. Roots wire services with provide — wrap the body of main in `provide { std.sys.Host } { ... }`, exactly like the example in the comments above.

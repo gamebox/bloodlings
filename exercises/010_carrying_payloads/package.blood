@@ -1,0 +1,5 @@
+Package {
+    name: "carrying_payloads"
+    entry: "carrying_payloads.main"
+    toolchain: "0.0.25"
+}

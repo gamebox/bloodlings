@@ -1,0 +1,5 @@
+Package {
+    name: "weaving_words"
+    entry: "weaving_words.main"
+    toolchain: "0.0.25"
+}

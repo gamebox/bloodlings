@@ -1,0 +1,58 @@
+namespace small_counts
+
+//
+// The platelets keep a tally board of passing drops, and their
+// board is small: a u8, room for 0 to 255 and not one count more.
+// The Marrow, pressing drops by the million, counts in u64.
+//
+// Counts come in widths:
+//
+//     u8 .. u64     unsigned — never below zero
+//     i8 .. i64     signed — may go below zero
+//     f32, f64      the sloshy ones, for when exactness floats away
+//
+// A number literal has no shape of its own. Give it one from
+// context — annotate the binding, or suffix the literal:
+//
+//     let top: u64 = 255        // the binding is typed
+//     let top = 255u64          // the literal carries its own type
+//
+// There is no `as` in Blood: convert with `.to_u8()`, `.to_u64()`.
+// Mind that narrowing wraps instead of trapping — 300 squeezed
+// into a u8 reads as 44 — so clamp before you narrow:
+//
+//     std.num.clamp(n, 0u64, 255u64).to_u8()
+//
+// This vessel carves the board's top count down to size. But one
+// literal was pressed without a shape, and the Body cannot count
+// it. Give it its type.
+//
+
+pub fn board_top() -> u8 {
+    255.to_u8()    // ???  counted wide by the Marrow, carved small for the board
+}
+
+pub fn board_shows(drops: u64) -> u8 {
+    std.num.clamp(drops, 0u64, 255u64).to_u8()
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let shown = board_shows(1000u64)
+        std.sys.Stdio.write_out("of 1000 drops, the board shows $shown\n")?
+    }
+}
+
+test "the board tops out at 255" {
+    assert board_top() == 255u8
+}
+
+test "a small count fits the board" {
+    assert board_shows(40u64) == 40u8
+}
+
+test "a pinned board still widens truly" {
+    let shown = board_shows(1000u64)
+    assert shown == 255u8
+    assert shown.to_u64() == 255u64
+}

@@ -1,0 +1,1 @@
+The Body names the middle of the chain: `draw` raises `Starved`, and `average` neither treats it nor admits it. The refusal's own hint is the whole lesson — `expr?` in the body, and the `fails { ... }` row that admits the ache — and the passing must happen at BOTH calls, not just the first.

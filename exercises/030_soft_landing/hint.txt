@@ -1,0 +1,1 @@
+The check passes, but one test comes back red with `1 != 0`: the vessel's shape is fine, and the DEFAULT is what's wrong. The law of the Body — recited in the comment just above `reading` — says what a quiet sensor counts as. Land the ache on what the law says, not on what a nervous drop might guess.

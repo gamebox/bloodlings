@@ -1,0 +1,65 @@
+namespace keeping_copies
+
+//
+// "But bloodling," murmurs Auntie Artery, "sometimes one name
+// must live in TWO homes. The ledger keeps it, and the
+// courier carries it. Both must OWN it."
+//
+// That is what clones are for: press a twin drop. There is a
+// ladder for needing, and you climb it in order, never
+// skipping a rung:
+//
+//     1. BORROW, when you only look:
+//            width(name)          // reads, owns nothing
+//
+//     2. MOVE, when one new home is enough:
+//            give(move name)      // it leaves you entirely
+//
+//     3. COPY, when two homes must both own it:
+//            give(name.clone())   // a twin is pressed
+//
+// `.clone()` duplicates an owner; `.to_owned()` does the
+// same kindness for a VIEW, letting a glimpse become an
+// owned keepsake. (The organs' names agree: `as_*` borrows,
+// `to_*` copies, `into_*` consumes.)
+//
+// This clot forgot rung three: the name is handed to the
+// ledger with no twin pressed, so nothing is left to carry
+// out. Press the twin at the handover.
+//
+
+/// Enroll a vessel by name: the roster keeps its own copy of
+/// the name, and the caller keeps the original — both owned.
+fn enroll(move name: str) -> (Map<str, u64>, str) {
+    let roster = Map.new<str, u64>()
+    let width = name.len()
+    // ???
+    roster.insert(name, width)
+    (roster, name)
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let (roster, name) = enroll("aorta")
+        std.sys.Stdio.write_out("the ledger holds ${roster.len()} twin; $name still flows\n")?
+    }
+}
+
+test "the roster keeps a twin of the name" {
+    let (roster, _) = enroll("aorta")
+    assert roster.contains("aorta")
+    assert roster.get("aorta")? == 5
+}
+
+test "the original still answers to its name" {
+    let (roster, name) = enroll("aorta")
+    assert roster.contains("aorta")
+    assert name == "aorta"
+}
+
+test "a glimpsed view can be pressed into ownership" {
+    let line: str = "marrow-lights"
+    let glimpse: view str = line[0..6]
+    let owned: str = glimpse.to_owned()
+    assert owned == "marrow"
+}

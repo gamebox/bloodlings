@@ -1,0 +1,85 @@
+namespace catching_clots
+
+//
+// The Heart's filter-halls. A vessel under pressure fails in
+// two named ways: a clot can BLOCK the flow, or a wall can
+// HARDEN over the beats. Two names, two treatments — and a
+// healer who knows only one kind of clot is no healer at all.
+//
+
+//
+// `try { ... } catch { arms }` is where aches are treated. The
+// catch is a match over every ache the `try` can raise, and it
+// must name them ALL — enum spelled out in full, because a
+// leading-dot variant (`.Blocks`) is refused in a catch arm:
+//
+//     try { filter(p, a)? }
+//     catch {
+//         Clot.Blocks { at } => at / 4,
+//         Clot.Hardens { beats } => beats / 2,
+//     }
+//
+// `|` joins patterns that share one treatment, and a last arm
+// `_ => ?` passes on what you cannot treat. One arm of this
+// treatment room has clotted shut: the kind it named goes
+// untreated, and the Body refuses the whole room.
+//
+
+// The two ways a vessel clots, each carrying its own facts.
+@derive(Copy, Show)
+pub enum Clot {
+    Blocks { at: u64 },
+    Hardens { beats: u64 },
+}
+
+// A filter under pressure: too much pressure blocks it, too
+// many beats harden it; otherwise pressure passes through.
+pub fn filter(pressure: u64, age: u64) -> u64 fails { Clot } {
+    if pressure > 200u64 {
+        fail .Blocks { at: pressure }
+    }
+    if age > 100u64 {
+        fail .Hardens { beats: age }
+    }
+    pressure
+}
+
+// The treatment room: a block is drained to a quarter of where
+// it sat; a hardening is softened — half its beats still count.
+pub fn treated(pressure: u64, age: u64) -> u64 {
+    try {
+        filter(pressure, age)?
+    } catch {
+        Clot.Blocks { at } => at / 4u64,
+        // ???
+    }
+}
+
+// Some work asks only WHETHER a clot happened: `|` answers both
+// kinds at once.
+pub fn clot_free(pressure: u64, age: u64) -> u64 {
+    try {
+        filter(pressure, age)?
+    } catch {
+        Clot.Blocks { .. } | Clot.Hardens { .. } => 0u64,
+    }
+}
+
+pub fn main() -> u8 {
+    if treated(80u64, 10u64) == 80u64 { 0u8 } else { 1u8 }
+}
+
+test "a healthy filter passes its pressure through" {
+    assert treated(80u64, 10u64) == 80u64
+}
+
+test "a block is drained, a hardening softened" {
+    assert treated(240u64, 10u64) == 60u64
+    assert treated(80u64, 200u64) == 100u64
+}
+
+test "a joined arm treats both kinds alike" {
+    assert clot_free(80u64, 10u64) == 80u64
+    assert clot_free(240u64, 10u64) == 0u64
+    assert clot_free(80u64, 200u64) == 0u64
+}

@@ -1,0 +1,67 @@
+namespace surface_reading
+
+//
+// Next organ: the tissue itself, and the reading of it. Every
+// wall and valve of the Body is written in str — the surface
+// every drop can read with its whole self. This organ is the
+// reading.
+//
+
+//
+// The surface answers simple questions:
+//
+//     s.len()   s.is_empty()   s.starts_with("...")
+//     s.ends_with("...")   s.contains("...")
+//     s.trim()              // an owned copy, edges cleaned
+//
+// And it comes apart two ways. `.split(sep)` breaks it on a
+// separator into a Vec<str>; `.lines()` breaks it only on
+// newlines. They are different organs — a clot will happily
+// swap them. Mind the edges, too: runs of separators yield
+// EMPTY pieces, and a careful reader steps over them.
+//
+// This reader counts the words of a tissue sample — the
+// sample's meaning, its pulses. The clot taught it to count
+// LINES where it should count words. Restore the reading.
+//
+
+// Count the words in a tissue sample: non-empty pieces, split
+// apart by spaces.
+pub fn word_count(sample: str) -> u64 {
+    let n: u64 = 0u64
+    for part in sample.lines() {    // ???
+        if !part.is_empty() {
+            n = n + 1u64
+        }
+    }
+    n
+}
+
+// The first word on the surface, edges cleaned first.
+pub fn first_word(sample: str) -> str fails { std.NotFound } {
+    let parts = sample.trim().split(" ")
+    parts.get(0u64)?
+}
+
+pub fn main() -> u8 {
+    if word_count("the body stirs") == 3u64 { 0u8 } else { 1u8 }
+}
+
+test "a sample's surface answers truly" {
+    let sample = "  plasma carries all  "
+    assert sample.trim() == "plasma carries all"
+    assert sample.trim().len() == 18u64
+    assert sample.starts_with("  plasma")
+    assert sample.contains("carries")
+    assert !sample.is_empty()
+}
+
+test "words are counted, not lines" {
+    assert word_count("the plasma carries warmth") == 4u64
+    assert word_count("vein") == 1u64
+}
+
+test "empty pieces between runs of spaces are not words" {
+    assert word_count("heart  lung") == 2u64
+    assert first_word("  oxygen first  ")? == "oxygen"
+}

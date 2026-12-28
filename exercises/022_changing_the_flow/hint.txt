@@ -1,0 +1,1 @@
+Read the FIRST refusal, not the follow-on ones: `beats` "is a read borrow, so it cannot be passed `mut`" — the push demands write access the signature never promised. Trust the leading diagnostic and add the missing word to the parameter in `log_beat`'s signature (the call sites already carry their half of the promise).

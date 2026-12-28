@@ -1,0 +1,1 @@
+The place `readings` is empty after `weigh(move readings)` — the Body says "use of moved value." The `???` marks where the recovery line was lost: reassign something fresh into the emptied place (`readings = ...`), exactly the refill taught above.

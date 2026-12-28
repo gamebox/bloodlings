@@ -1,0 +1,54 @@
+namespace counted_pulses
+
+//
+// The Marrow's metronome hall. Every young drop learns to count
+// here: the cycles are numbered, and the beats grow with each
+// cycle — one beat in the first, two in the second, and so on.
+//
+// Blood's two ranges are the whole lesson:
+//
+//     for i in 0..n    // 0, 1, ..., n-1   half-open: n values,
+//                      //                   the door itself uncounted
+//     for i in 1..=n   // 1, 2, ..., n     inclusive: n values,
+//                      //                   the door counted through
+//
+// Both hold exactly n values. The trap is the last one: does your
+// rhythm count through the door, or stop at it?
+//
+
+// The beats of one full cycle: 1 + 2 + ... + n, door counted through.
+pub fn beats_per_cycle(n: u64) -> u64 {
+    let total = 0u64
+    for i in 1..n {   // ???
+        total = total + i
+    }
+    total
+}
+
+// The cycle labels: 0, 1, ..., n-1 — the door uncounted.
+pub fn last_label(n: u64) -> u64 {
+    let last = 0u64
+    for i in 0..n {
+        last = i
+    }
+    last
+}
+
+pub fn main() -> u8 {
+    let beats = beats_per_cycle(10u64)
+    if beats == 55u64 { 0u8 } else { 1u8 }
+}
+
+test "ten cycles carry fifty-five beats" {
+    assert beats_per_cycle(10u64) == 55u64
+}
+
+test "beats grow with the cycle" {
+    assert beats_per_cycle(1u64) == 1u64
+    assert beats_per_cycle(3u64) == 6u64
+}
+
+test "half-open labels stop before the door" {
+    assert last_label(4u64) == 3u64
+    assert last_label(1u64) == 0u64
+}

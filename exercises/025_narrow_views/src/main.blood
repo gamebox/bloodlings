@@ -1,0 +1,72 @@
+namespace narrow_views
+
+//
+// Auntie Artery taps the vessel wall with one finger.
+// "A view is a WINDOW, bloodling, not a room. `s[a..b]`
+// moves no blood. It only narrows where you may look."
+//
+// A slice is a view even when it pretends to be a str:
+//
+//     let v: view str = s[1..4]
+//
+// Windows are free, but they look THROUGH something, and
+// two laws follow:
+//
+//   LENDING: a slice cut from a BORROWED parameter may be
+//   returned as it is — the caller's value stands behind it.
+//
+//   KEEPING: a slice cut from a LOCAL cannot leave the
+//   function; its bench goes dark at the end of the scope,
+//   and the Body refuses to let the window outlive the room
+//   (view_escapes). To keep it, press an owned copy at the
+//   cut: s[a..b].clone()
+//
+// One more care: slices cut BYTES, and Blood's characters
+// can be wide. A slice that splits a character in two is
+// refused while running (utf8_boundary). Round a raw index
+// down to a true edge with s.floor_char_boundary(i).
+//
+// Below, `head` LENDS freely — it is healed as it should
+// be. The clot is in `stamp`: its window is cut from a
+// local and tries to escape. Give the stamp its own
+// letters, the keeping way.
+//
+
+/// A window freely lent: the first two bytes of the
+/// caller's own text.
+fn head(s: str) -> view str {
+    s[0..2]
+}
+
+/// A keepsake pressed from a line that ends here: the
+/// stamp must OWN its letters, because the bench they were
+/// cut from goes dark when this function returns.
+fn stamp() -> str {
+    let line: str = "first-light-in-the-marrow"
+    // ???
+    line[0..11]
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let window: view str = head("plasma")
+        let token: str = stamp()
+        std.sys.Stdio.write_out("through the window: $window; the keepsake: $token\n")?
+    }
+}
+
+test "a parameter's slice lends freely" {
+    assert head("marrow") == "ma"
+    assert head("aorta") == "ao"
+}
+
+test "a stamp owns what it keeps" {
+    let token = stamp()
+    assert token == "first-light"
+}
+
+test "wide characters mark their true edges" {
+    let line: str = "blöd-drop"
+    assert line.floor_char_boundary(3) == 2
+    assert line.is_char_boundary(2)
+}

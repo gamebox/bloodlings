@@ -1,0 +1,1 @@
+The room is refused whole: the catch does not cover every case of `Clot`. The enum at the top names the two ways a vessel clots, and the comment above `treated` describes each one's treatment — restore the arm for the kind that went untreated. In a catch arm the variant is spelled out in full (`Clot.Hardens { .. }`), never with a leading dot alone.

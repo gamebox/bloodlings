@@ -1,0 +1,5 @@
+Package {
+    name: "surface_reading"
+    entry: "surface_reading.main"
+    toolchain: "0.0.25"
+}

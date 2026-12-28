@@ -1,0 +1,64 @@
+namespace cell_shapes
+
+//
+// Deep in the bone, the Marrow's first lesson still glows on its slate:
+// every drop of the Body has a SHAPE, and a shape is held by a cell.
+//
+// In Blood, a cell is a struct: named fields, each with a type.
+//
+//     struct Lesson {
+//         topic: str,              // no default: you must say it
+//         steps: u64 = 1,          // default: may be left out
+//         practiced: bool = false,
+//     }
+//
+// Three gifts the Marrow gives with every cell:
+//
+//   * DEFAULTS   — fields with an `= value` may be omitted entirely.
+//   * SHORTHAND  — `Lesson { topic, practiced: true }` fills the field
+//                  `topic` from a local of the same name.
+//   * UPDATE     — `Lesson { steps: 3, ..first }` takes every field
+//                  you do not name from the cell `first`.
+//
+// But look: the slate below was smudged by a passing clot. One cell
+// is missing a piece the Marrow demands. The Body will tell you
+// which field it is — restore the literal so the cell holds its shape.
+//
+
+struct Lesson {
+    topic: str,
+    steps: u64 = 1u64,
+    practiced: bool = false,
+}
+
+/// The Marrow's first lesson, pressed fresh into a cell.
+fn first() -> Lesson {
+    let topic = "cell shapes"
+    // ??? the smudge: the Marrow demands one field that has no default
+    Lesson { practiced: true }
+}
+
+/// The same lesson taken further: new steps, everything else kept.
+fn advanced() -> Lesson {
+    let base = first()
+    Lesson { steps: 3u64, ..base }
+}
+
+pub fn main() -> u8 {
+    let n = advanced()
+    n.steps.to_u8()
+}
+
+test "a field with no default must be given" {
+    let l = first()
+    assert l.topic == "cell shapes"
+    assert l.steps == 1u64
+    assert l.practiced
+}
+
+test "update takes the rest from the old cell" {
+    let b = advanced()
+    assert b.steps == 3u64
+    assert b.topic == "cell shapes"
+    assert b.practiced
+}

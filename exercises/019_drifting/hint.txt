@@ -1,0 +1,1 @@
+The open vein reads one glyph short: 3 beats where "flow" has 4. The while condition decides how far the drift runs — compare it, glyph by glyph, with where the loop actually stops.

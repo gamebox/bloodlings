@@ -1,0 +1,3 @@
+A guard may only read what its own pattern held out. The arm still
+asks its question of `rate`, but nothing in the pattern is offering
+that name anymore — the cell has a field the pattern could bind.

@@ -1,0 +1,1 @@
+The roster's `insert` takes the name by move, so nothing is left to give back at `(roster, name)` — same `use_after_move` you saw when giving away, but here BOTH homes must own it. Rung three of the ladder: press a twin for the ledger at the handover and keep the original.

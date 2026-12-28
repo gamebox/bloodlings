@@ -1,0 +1,51 @@
+namespace drifting
+
+//
+// Not every rhythm is a pump. Down a quiet vein a corpuscle
+// drifts: no strokes, no state passed hand to hand — just a
+// question, asked again before every turn: is the vein still
+// open?
+//
+// That is `while`, the plain condition loop:
+//
+//     let at = 0u64
+//     while at < s.len() {
+//         if s.byte(at) == '.' { break }   // step out early
+//         at = at + 1u64                   // the locals carry the drift
+//     }
+//
+// No header state, no `continue(..)` — the loop's own locals do
+// the moving. Reach for `while` when a stateful `loop` is
+// overkill; reach for `loop` when the checker should prove you
+// passed everything along.
+//
+// This drifter was pressed with a stutter: on an open vein it
+// stops one glyph short of the end. Repair the condition.
+//
+
+// One beat per glyph, drifting until the vein goes still ('.').
+// An open vein is drifted to its very end.
+pub fn drift_beats(vein: str) -> u64 {
+    let at = 0u64
+    let beats = 0u64
+    while at < vein.len() - 1 {   // ???
+        if vein.byte(at) == '.' { break }
+        beats = beats + 1u64
+        at = at + 1u64
+    }
+    beats
+}
+
+pub fn main() -> u8 {
+    let beats = drift_beats("drift.on")
+    if beats == 5u64 { 0u8 } else { 1u8 }
+}
+
+test "an open vein is drifted to its end" {
+    assert drift_beats("flow") == 4u64
+}
+
+test "a still clot stops the drift" {
+    assert drift_beats("fl.ow") == 2u64
+    assert drift_beats(".") == 0u64
+}
