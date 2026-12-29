@@ -79,7 +79,7 @@ pub fn logo() -> str {
 pub fn usage() -> str {
     "the Heart listens for:
 
-    blood run                    walk the vessels in order, one clot at a time
+    blood run                    check the next closed vessel, one clot at a time
     blood run -- --only N        check vessel N only
     blood run -- --start N       begin at vessel N
     blood run -- --random        a vessel of the Heart's choosing

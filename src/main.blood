@@ -220,13 +220,28 @@ fn heart() -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Env
         finale(body.len(), voice)
         return 0u8
     }
-    for i in start_index..body.len() {
-        let code = run_vessel(body[i], i, body.len(), root, work_dir, work_display, true, voice)?
-        if code != 0u8 {
-            return code
+    if f.healed {
+        // The healed walk is the Heart's own nightly rounds: every vessel in
+        // one pass, no pauses — plasmin.sh trusts it to verify the whole Body.
+        for i in start_index..body.len() {
+            let code = run_vessel(body[i], i, body.len(), root, work_dir, work_display, true, voice)?
+            if code != 0u8 {
+                return code
+            }
         }
+        finale(body.len(), voice)
+        return 0u8
     }
-    finale(body.len(), voice)
+    // The learner's walk is one clot at a time: check the next closed vessel
+    // only, and if it opens, name the next file instead of walking on.
+    let code = run_vessel(body[start_index], start_index, body.len(), root, work_dir, work_display, true, voice)?
+    if code != 0u8 {
+        return code
+    }
+    match next_to_open(body, start_index, work_display) {
+        .Some(file) => say(voice.green_bold("Proceed to the next vessel: $file")),
+        .None => finale(body.len(), voice),
+    }
     0u8
 }
 
@@ -239,6 +254,16 @@ fn run_number(body: Vec<Vessel>, n: u64, root: str, work_dir: str, work_display:
     }
     err_line("unknown vessel number: $n")
     1u8
+}
+
+/// The file the Heart names once vessel `at` runs clear: the next vessel's
+/// main.blood, or `.None` when the last vessel has opened and the Body wakes.
+fn next_to_open(body: Vec<Vessel>, at: u64, work_display: str) -> Option<str> {
+    let next_at: u64 = at + 1u64
+    if next_at >= body.len() {
+        return .None
+    }
+    .Some(std.path.join(std.path.join(work_display, body[next_at].name), "src/main.blood"))
 }
 
 /// Checks one vessel the ziglings way: progress bar, raw compiler output on

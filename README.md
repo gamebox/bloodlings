@@ -76,13 +76,14 @@ Edit exercises/001_first_pulse/src/main.blood and run 'blood run' again.
 ```
 
 Step 3: Follow the Heart. Open the file it names, read the story and the
-lesson in the comments, fix the clot, and run `blood run` again. Fifty-three
-vessels and the Waking wait for you.
+lesson in the comments, fix the clot, and run `blood run` again. When a
+vessel runs clear, the Heart asks you to proceed and names the next file to
+open. Fifty-three vessels and the Waking wait for you.
 
 ### Every spell the Heart knows
 
 ```
-blood run                    walk the vessels in order, one clot at a time
+blood run                    check the next closed vessel, one clot at a time
 blood run -- --only N        check vessel N only
 blood run -- --start N       begin at vessel N
 blood run -- --random        a vessel of the Heart's choosing

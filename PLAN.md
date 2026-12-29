@@ -108,9 +108,12 @@ answers/                     # gitignored working area: healed sources, one dir 
   until a dir contains `package.blood` + `exercises/`; friendly error if none.
   `blood` resolved from PATH (clear message if not found).
 - **Normal mode:** read `.pulse` (highest exercise number passed in sequence;
-  absent = 0) → verify exercise last+1 → on pass: write `.pulse`, print success
-  + next; continue until first failure or all done. All done → celebration
-  (exit 0). Failure → exit 1.
+  absent = 0) → verify ONLY the next closed vessel (last+1) → on pass: write
+  `.pulse`, print success + "Proceed to the next vessel: <next main.blood
+  path>" (the walk stops there); on failure: exit 1. Last vessel passes →
+  celebration (exit 0). `--healed`/`--healed-path` keeps the FULL walk (every
+  vessel in order until first failure or the finale) — plasmin's nightly
+  rounds.
 - **Verify one exercise** (dir `exercises/NNN_name`):
   1. `blood check` in that cwd → must exit 0 (show raw output on failure)
   2. `blood test` → must exit 0 (show raw output on failure)
@@ -338,6 +341,7 @@ Wave 2 (parallel subagents):
 - [ ] 3.3 Report to user with how-to-run summary
 
 ### Status log (append entries as work completes)
+- [2026-12-29] HEART PACING CHANGE (user request): the default walk now checks ONLY the next closed vessel — one clot at a time, matching README's existing "checks the next unhealed vessel" wording. On pass: pulse saved, then "Proceed to the next vessel: <next main.blood path>" instead of barreling into the next vessel's failure in the same run; last vessel still triggers the finale. `--healed`/`--healed-path` keeps the FULL walk (plasmin's nightly rounds). New pure helper `next_to_open(body, at, work_display)` in main.blood + 2 heart tests; usage() default line, README (spells + Step 3), PLAN §4 updated. VERIFIED: heart check ok + 144/144 tests; live fail path (001 broken → Edit line, exit 1, no pulse written); live pass path (001 healed → proceed line naming 002, pulse=1, no walk-on into 002); live finale path (pulse=52 → 999 checked → celebration, exit 0); plasmin full gate → "All 53 vessels flow" (no macrophage run — no vessel or patch content changed).
 - [2026-12-28] PHASE 1 COMPLETE. All 51 vessels authored by 8 subagent batches (A:002-007, B:008-014, C:015-020, D:021-027, E:028-033, F:034-037, G:038-045, H:046-050) + orchestrator (001, 999). Every batch spot-checked by orchestrator: healed twins green in isolation, broken forms red. User committed the work (c6e687d, minus 046-050 which were still in flight). 0.0.25 findings banked above. Phase 2 (patch generation, plasmin gate) NOT YET RUN — interrupted by user-requested USABILITY STUDY (see below).
 - [2026-12-28] USABILITY STUDY LAUNCHED: five junior-SWE roleplay subagents walk the ENTIRE course (001-050+999) in five separate checkouts under T/opencode/study/learner1..5, using only the Heart (`blood run`), the vessels' own comments/hints, and compiler output. Forbidden: web, AGENTS.md, PLAN.md, docs/, blood-in-30-minutes.md, patches/, `blood guide`, `blood show` (all purged/withheld from checkouts; 046-050 copied in since untracked). Each learner keeps NOTES.md in their checkout (per-vessel entries + final overall section) and may skip-past via .pulse after ~8 stuck attempts (recorded as STUCK). Personas: L1 Python junior (ses_d426c3097ffeP1FHXw0qM80UXn), L2 JS/TS web dev (ses_d426c3097ffdRK7tSa7pUR02tZ), L3 Go/little-Rust (ses_d426c3095ffexood8qOVANkjS8), L4 Java/Kotlin enterprise (ses_d426c3090ffeQr39jEEQfUh2yp), L5 bootcamp grad (ses_d426c308fffeiE0laaNnUvLny1). After collection: summary to user, then resume Phase 2.
 - [2026-12-28] STUDY L3 COMPLETE (Go/Rust persona): all 51 vessels, STUCK list empty, 4.78/5 diagnostic helpfulness. Key feedback: loves diagnostics+pacing+mnemonics; wants cascade errors grouped root-vs-follow-on (022/029/037/050); calls 033/045 near-duplicates, 043 a re-tread of 028; wants a call-site move-vs-clone conventions vessel (biggest residual uncertainty); toughest 050 (authoring new logic vs restoring), runner-up 018; harness jargon (query-v2 lines, backtraces) noted as learner-hostile; recommends enthusiastically. NOTES.md in learner3 checkout (124 lines).
