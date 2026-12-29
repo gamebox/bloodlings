@@ -1,0 +1,12 @@
+--- exercises/024_keeping_copies/src/main.blood	2026-12-28 10:36:59
++++ answers/024_keeping_copies/src/main.blood	2026-12-28 10:36:57
+@@ -33,8 +33,7 @@
+ fn enroll(move name: str) -> (Map<str, u64>, str) {
+     let roster = Map.new<str, u64>()
+     let width = name.len()
+-    // ???
+-    roster.insert(name, width)
++    roster.insert(name.clone(), width)
+     (roster, name)
+ }
+ 

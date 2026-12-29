@@ -1,0 +1,1 @@
+The Body refuses to check: `linear value 'west' must be consumed before scope exit`. A forked Task is a precious handle — it must be joined exactly once. Count the western hand's tally in beside the eastern one, the way the comment marks.

@@ -1,0 +1,13 @@
+--- exercises/014_unwrapping_flow/src/main.blood	2026-12-28 10:28:10
++++ answers/014_unwrapping_flow/src/main.blood	2026-12-28 10:28:09
+@@ -41,9 +41,7 @@
+ /// The reading rounded down to tens, for the Marrow's ledger: the
+ /// committing form. No reading, no line in the ledger.
+ fn ledger(named: str) -> u64 {
+-    // ??? the clot wedged this else arm shut: it stands holding a
+-    // value where it was made to leave
+-    let .Some(v) = sensor(named) else { 0u64 }
++    let .Some(v) = sensor(named) else { return 0u64 }
+     v / 10u64
+ }
+ 

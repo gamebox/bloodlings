@@ -1,0 +1,11 @@
+--- exercises/004_small_counts/src/main.blood	2026-12-28 10:29:32
++++ answers/004_small_counts/src/main.blood	2026-12-28 10:29:24
+@@ -29,7 +29,7 @@
+ //
+ 
+ pub fn board_top() -> u8 {
+-    255.to_u8()    // ???  counted wide by the Marrow, carved small for the board
++    255u64.to_u8()     // counted wide by the Marrow, carved small for the board
+ }
+ 
+ pub fn board_shows(drops: u64) -> u8 {

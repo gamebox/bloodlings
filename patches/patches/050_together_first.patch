@@ -1,0 +1,14 @@
+--- exercises/050_together_first/src/main.blood	2026-12-28 17:12:54
++++ answers/050_together_first/src/main.blood	2026-12-28 17:12:54
+@@ -37,9 +37,8 @@
+ 
+ // Leuko's census: every wing's tally, added into one count.
+ pub fn wing_census() -> u64 needs { std.tasks.Tasks } {
+-    // ??? one wing was stood down, and its tally never arrived
+-    let won = race { sweep_east(), sweep_west() }
+-    won + won
++    let (east, west) = all { sweep_east(), sweep_west() }
++    east + west
+ }
+ 
+ // The morning reading: two scouts fetch the same pulse; the

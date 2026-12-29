@@ -1,0 +1,1 @@
+The comment just above `reading` states the Body's law for the quiet sensor: a quiet reading counts as zero. The default on the right of `??` must match that law — it doesn't, and the red `1 != 0` test is the proof. A nervous drop guesses; a lawful one reads the law.

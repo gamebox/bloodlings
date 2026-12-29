@@ -1,0 +1,32 @@
+--- exercises/007_flow_quiz/src/main.blood	2026-12-28 10:30:05
++++ answers/007_flow_quiz/src/main.blood	2026-12-28 10:29:24
+@@ -17,25 +17,25 @@
+ 
+ // The morning line of the field report.
+ pub fn gate_line(parts: Vec<str>) -> str {
+-    std.strings.join(parts, ": ")    // ???  a garbled whole name
++    std.text.join(parts, ": ")
+ }
+ 
+ // How many drops the gate counted this morning.
+ pub fn gate_report() -> str {
+-    let drops = 12                   // ???  a count without a shape
++    let drops = 12u64
+     "$drops drops passed the gate"
+ }
+ 
+ // What the carrier holds after both legs of its run.
+ pub fn carry_total(left: u64, right: u64) -> u64 {
+-    let mut total: u64 = left        // ???  the old words
++    let total: u64 = left
+     total = total + right
+     total
+ }
+ 
+ // The word for the water's height.
+ pub fn tide_word(height: u64) -> str {
+-    let word = if height >= 80u64 { "high" }    // ???  a choice missing an arm
++    let word = if height >= 80u64 { "high" } else { "low" }
+     word
+ }
+ 

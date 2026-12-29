@@ -93,7 +93,7 @@ pub fn usage() -> str {
 Learn more: blood guide list — and README.md for the story so far."
 }
 
-/// Ziglings-style progress bar: `[####>----] 12/51`.
+/// Ziglings-style progress bar: `[####>----] 12/53`.
 pub fn bar(done: u64, total: u64) -> str {
     let width: u64 = 40u64
     let safe: u64 = if total == 0u64 { 1u64 } else { total }

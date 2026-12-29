@@ -1,0 +1,11 @@
+--- exercises/017_in_the_stream/src/main.blood	2026-12-28 10:32:38
++++ answers/017_in_the_stream/src/main.blood	2026-12-28 10:32:36
+@@ -29,7 +29,7 @@
+ 
+ // Stir: every cell gains one beat, in place.
+ pub fn strengthen(mut cells: Vec<u64>) {
+-    for c in cells {   // ???
++    for c in mut cells {
+         c = c + 1u64
+     }
+ }

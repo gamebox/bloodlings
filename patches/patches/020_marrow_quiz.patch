@@ -1,0 +1,36 @@
+--- exercises/020_marrow_quiz/src/main.blood	2026-12-28 17:13:00
++++ answers/020_marrow_quiz/src/main.blood	2026-12-28 17:13:00
+@@ -19,14 +19,14 @@
+ // Rite one — the opening pulse: Strong, carrying 72 bpm.
+ // (The sole-named-field positional form — the exception 010 taught.)
+ pub fn opening_pulse() -> Pulse {
+-    .Strong()   // ???
++    .Strong(72u64)
+ }
+ 
+ // Rite two — describe any pulse. Every kind must be named.
+ pub fn describe(p: Pulse) -> str {
+     match p {
+         .Strong(bpm) => "strong at $bpm",
+-        // ???
++        .Faint => "faint",
+     }
+ }
+ 
+@@ -35,14 +35,14 @@
+ pub fn rite_total(n: u64) -> u64 {
+     loop (i: u64 = 0, acc: u64 = 0) {
+         if i > n { break acc }
+-        continue(i + 1u64)   // ???
++        continue(i + 1u64, acc + i)
+     }
+ }
+ 
+ // Rite four — the closing count, one beat per cycle, through n.
+ pub fn closing_beats(n: u64) -> u64 {
+     let total = 0u64
+-    for i in 1..n {   // ???
++    for i in 1..=n {
+         total = total + i
+     }
+     total

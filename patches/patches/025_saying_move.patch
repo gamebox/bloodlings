@@ -1,0 +1,11 @@
+--- exercises/025_saying_move/src/main.blood	2026-12-28 17:15:04
++++ answers/025_saying_move/src/main.blood	2026-12-28 17:14:51
+@@ -48,7 +48,7 @@
+     let cargo = Vec.new<u64>()
+     cargo.push(70)
+     cargo.push(72)
+-    let first = carry(cargo)   // ???  the twin was dropped here
++    let first = carry(cargo.clone())
+     cargo.push(80)
+     let second = carry(move cargo)
+     (first, second)

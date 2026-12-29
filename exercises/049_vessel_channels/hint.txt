@@ -1,0 +1,1 @@
+The test hears "still listening" where it should hear "the talk is done": a channel never says done by itself. Somewhere above that match, the closing word was torn away — find the call that ends the talk.

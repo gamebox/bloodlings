@@ -1,0 +1,11 @@
+--- exercises/033_asking_permission/src/main.blood	2026-12-28 10:36:24
++++ answers/033_asking_permission/src/main.blood	2026-12-28 10:37:27
+@@ -20,7 +20,7 @@
+ //
+ 
+ // A reading, stamped with the beat it was taken at.
+-pub fn stamp(reading: u64) -> str {   // ???
++pub fn stamp(reading: u64) -> str needs { std.sys.Clock } {
+     let beat = std.sys.Clock.now()
+     "at beat $beat the reading was $reading"
+ }

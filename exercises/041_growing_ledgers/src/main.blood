@@ -1,0 +1,65 @@
+namespace growing_ledgers
+
+//
+// The organ maps keep more than names — they keep COUNTS. All
+// day the couriers bring deliveries to the Body's organs, and
+// every organ's page must grow with each report: three units
+// to the heart, then four more, and the heart's page reads
+// SEVEN. A ledger is a running total.
+//
+
+//
+// Reports stream in one delivery at a time, and the tally
+// folds each into the ledger with the upsert — the pattern
+// every bloodling must know by heart:
+//
+//     let seen = ledger.lookup(organ) ?? 0u64
+//                // a never-heard organ answers 0, not an ache
+//     ledger.insert(organ.clone(), move seen + n)
+//
+// Two small laws hold it up. `lookup` answers an Option, and
+// `?? 0u64` turns .None into a clean zero to add to. And
+// `insert` takes its key BY MOVE — while `organ` is only a
+// read here — so a twin is pressed with `.clone()` before the
+// name is given away. Look, default, press a twin, then add.
+//
+// The clot taught this tally to write each delivery down as
+// if it were the only one — the totals never run. Restore the
+// accumulation, and the pages will add up.
+//
+
+// One field report: which organ, and how much it received.
+pub struct Delivery {
+    organ: str,
+    amount: u64,
+}
+
+// Fold one delivery into the ledger: look up what the organ
+// already holds, then re-insert the running total.
+pub fn tally(d: Delivery, mut ledger: Map<str, u64>) -> () {
+    let seen = ledger.lookup(d.organ) ?? 0u64
+    ledger.insert(d.organ.clone(), move d.amount)    // ???
+}
+
+pub fn main() -> u8 {
+    let ledger = Map.new<str, u64>()
+    tally(Delivery { organ: "heart", amount: 3u64 }, mut ledger)
+    tally(Delivery { organ: "heart", amount: 4u64 }, mut ledger)
+    if ledger.lookup("heart") == .Some(7u64) { 0u8 } else { 1u8 }
+}
+
+test "a second report grows the organ's running total" {
+    let ledger = Map.new<str, u64>()
+    tally(Delivery { organ: "heart", amount: 3u64 }, mut ledger)
+    tally(Delivery { organ: "lung", amount: 2u64 }, mut ledger)
+    tally(Delivery { organ: "heart", amount: 4u64 }, mut ledger)
+    assert ledger.get("heart")? == 7u64
+    assert ledger.get("lung")? == 2u64
+}
+
+test "an organ never heard from starts from zero" {
+    let ledger = Map.new<str, u64>()
+    tally(Delivery { organ: "liver", amount: 9u64 }, mut ledger)
+    assert ledger.get("liver")? == 9u64
+    assert ledger.lookup("marrow") == .None
+}

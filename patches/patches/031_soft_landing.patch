@@ -1,0 +1,11 @@
+--- exercises/031_soft_landing/src/main.blood	2026-12-28 10:35:47
++++ answers/031_soft_landing/src/main.blood	2026-12-28 10:37:27
+@@ -34,7 +34,7 @@
+ // The Body's law, as the old drops recite it: "a quiet sensor
+ // reads as zero." Land the ache on the lawful default.
+ pub fn reading(cell: u64) -> u64 {
+-    sense(cell) ?? 1u64   // ???
++    sense(cell) ?? 0u64
+ }
+ 
+ // Spares: only cell 2 keeps one. A missing spare reads as zero

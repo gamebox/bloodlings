@@ -1,0 +1,12 @@
+--- exercises/008_cell_shapes/src/main.blood	2026-12-28 10:25:47
++++ answers/008_cell_shapes/src/main.blood	2026-12-28 10:25:45
+@@ -34,8 +34,7 @@
+ /// The Marrow's first lesson, pressed fresh into a cell.
+ fn first() -> Lesson {
+     let topic = "cell shapes"
+-    // ??? the smudge: the Marrow demands one field that has no default
+-    Lesson { practiced: true }
++    Lesson { topic, practiced: true }
+ }
+ 
+ /// The same lesson taken further: new steps, everything else kept.

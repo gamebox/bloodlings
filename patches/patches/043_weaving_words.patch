@@ -1,0 +1,11 @@
+--- exercises/043_weaving_words/src/main.blood	2026-12-28 10:41:03
++++ answers/043_weaving_words/src/main.blood	2026-12-28 10:40:58
+@@ -37,7 +37,7 @@
+ 
+ // Weave one line of the verse.
+ pub fn weave(cargo: Cargo) -> str {
+-    "the $cargo.organ carries $cargo.load"    // ???
++    "the ${cargo.organ} carries ${cargo.load}"
+ }
+ 
+ // Braid a word, point by point, with a glyph between.

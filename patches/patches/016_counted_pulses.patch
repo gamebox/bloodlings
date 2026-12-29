@@ -1,0 +1,11 @@
+--- exercises/016_counted_pulses/src/main.blood	2026-12-28 17:13:00
++++ answers/016_counted_pulses/src/main.blood	2026-12-28 17:13:00
+@@ -19,7 +19,7 @@
+ // The beats of one full cycle: 1 + 2 + ... + n, door counted through.
+ pub fn beats_per_cycle(n: u64) -> u64 {
+     let total = 0u64
+-    for i in 1..n {   // ???
++    for i in 1..=n {
+         total = total + i
+     }
+     total

@@ -1,0 +1,1 @@
+The store comes back holding a single haul — as if every hand, on taking the pen, threw the tally away and wrote only its own number. Inside `with { mut v => ... }` you hold the live tally: leave in it what it had, plus your haul.

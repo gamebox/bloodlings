@@ -1,0 +1,1 @@
+The red page shows 4 where 7 belongs — the last delivery, not the sum of both. A running total has to ADD to what the organ already holds, and the tally already looks that up. What does it do with what it found?

@@ -1,0 +1,15 @@
+--- exercises/030_passing_pain/src/main.blood	2026-12-28 10:35:31
++++ answers/030_passing_pain/src/main.blood	2026-12-28 10:37:27
+@@ -41,9 +41,9 @@
+ 
+ // The middle of the chain: a reading means nothing unless BOTH
+ // its cells were fed, so an ache from either side must pass.
+-pub fn average(a: u64, b: u64) -> u64 {
+-    let first = draw(a)      // ???
+-    let second = draw(b)     // ???
++pub fn average(a: u64, b: u64) -> u64 fails { Starved } {
++    let first = draw(a)?
++    let second = draw(b)?
+     (first + second) / 2u64
+ }
+ 

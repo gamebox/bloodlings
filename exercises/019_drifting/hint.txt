@@ -1,1 +1,5 @@
-The open vein reads one glyph short: 3 beats where "flow" has 4. The while condition decides how far the drift runs — compare it, glyph by glyph, with where the loop actually stops.
+The while condition ends the drift one glyph early: compare its
+limit with `vein.len()` — positions run from 0 up to, but never
+including, the vein's length, so ask what the `- 1` is doing
+there. The test's `drifted glyph count: 3 != 4` names the shortfall
+exactly. Drift the whole vein; the last open glyph is a beat too.

@@ -1,0 +1,11 @@
+--- exercises/005_tides/src/main.blood	2026-12-28 10:29:41
++++ answers/005_tides/src/main.blood	2026-12-28 10:29:24
+@@ -28,7 +28,7 @@
+ // Restore the attribute, and let the tide go round.
+ //
+ 
+-// ???  the permission was torn away
++@overflow(wrap)
+ pub fn tide_after(at: u64, waves: u64) -> u64 {
+     at + waves
+ }

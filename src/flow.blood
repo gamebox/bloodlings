@@ -33,8 +33,44 @@ pub fn exit_code(status: std.sys.Exit) -> u8 {
     }
 }
 
-/// The output a failing step showed, stdout first, so the learner reads what
-/// the compiler actually said, unfiltered.
+/// Strips the engine's noise from a failing step's output so the learner
+/// reads the judgement, not the plumbing: the query-v2 banner, the engine
+/// suffix on test names, and every backtrace frame but the first. Text
+/// without those markers passes through unchanged.
+pub fn scrub(text: str) -> str {
+    let lines = text.split("\n")
+    let out: Vec<str> = []
+    // 0 reads normally; 1 keeps frame #0; 2 drops deep frames to the blank line.
+    let state: u64 = 0u64
+    for line in lines {
+        if state == 1u64 {
+            // frame #0 names the failing vessel — the one worth reading.
+            out.push(line.clone())
+            state = 2u64
+        } else if state == 2u64 {
+            // the hex frames after #0 drown the learner; drop them.
+            if line.trim().len() == 0u64 {
+                out.push(line.clone())
+                state = 0u64
+            }
+        } else if line.starts_with("query-v2") {
+            // the engine's banner, never the learner's problem.
+        } else if line.contains(" (depth") {
+            // test names carry their engine setup as a suffix; cut it there.
+            let pieces = line.split(" (depth")
+            out.push(pieces[0].clone())
+        } else if line.trim() == "backtrace:" {
+            out.push(line.clone())
+            state = 1u64
+        } else {
+            out.push(line.clone())
+        }
+    }
+    std.text.join(out, "\n")
+}
+
+/// The output a failing step showed, stdout first, scrubbed of the noise in
+/// `scrub` so the learner reads what the compiler actually said.
 fn brief(out: std.sys.Output) -> str {
     let head = out.stdout.trim()
     let tail = out.stderr.trim()
@@ -48,7 +84,7 @@ fn brief(out: std.sys.Output) -> str {
     if tail.len() > 0u64 {
         s.push(tail)
     }
-    s
+    scrub(s)
 }
 
 /// The whole judgement for one vessel: `blood check` first, then `blood test`,

@@ -1,0 +1,11 @@
+--- exercises/003_let_it_flow/src/main.blood	2026-12-28 10:29:29
++++ answers/003_let_it_flow/src/main.blood	2026-12-28 10:29:24
+@@ -22,7 +22,7 @@
+ //
+ 
+ pub fn cargo_after(oxygen: u64, sugars: u64, platelets_given: u64) -> u64 {
+-    let mut cargo: u64 = oxygen      // ???
++    let cargo: u64 = oxygen           // leaves the Heart carrying oxygen
+     cargo = cargo + sugars            // a sweet current adds sugar
+     cargo = cargo - platelets_given   // a wound takes its platelets
+     cargo                             // what the drop arrives with

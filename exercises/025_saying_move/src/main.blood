@@ -1,0 +1,83 @@
+namespace saying_move
+
+//
+// Auntie Artery's law has two sides. Every drop knows the
+// taking side: "Declare what you take." The giving side she
+// saves for the moment you hold a value out: "Say what you
+// give — and know that it is given." The Body watches the
+// hand, not the mouth.
+//
+
+// The parameter declares what the callee takes; the call
+// must speak it. For `fn carry(move cargo: Vec<u64>)`:
+//
+//     carry(mut cargo)       refused — the callee KEEPS the
+//                            cargo, it does not write it
+//     carry(move cargo)      the announced gift — legal
+//     carry(cargo)           legal TOO — and still a gift
+//     carry(cargo.clone())   a twin travels, yours stays
+//
+// So `move` is never required at a call — a bare pass moves
+// the value all the same. What the Body polices is the
+// after: use the value again, and use_after_move points
+// back at the handover, cure in its mouth: `.clone()` first.
+//
+// Elsewhere the word is law: a `mut` parameter demands
+// `mut` at the call, a plain read parameter forbids words,
+// and plain bits like u64 copy when given — still yours.
+//
+// The Organs hand over the same way: Vec.push, Map.insert,
+// std.num.min all take their cargo by move, so a value you
+// still need must travel as a twin.
+//
+// Tonight's crate is pressed once and sent twice: a twin
+// with the courier — the original still has work tonight —
+// then the last copy, given whole. The clot dropped the
+// twin at the first handover; press it back.
+//
+
+/// The courier: carries a whole crate away and answers with
+/// its manifest, the count of cells inside. The crate is
+/// the courier's now.
+fn carry(move cargo: Vec<u64>) -> u64 {
+    cargo.len()
+}
+
+/// One crate, two handovers: a twin first, then the rest.
+fn night_dispatch() -> (u64, u64) {
+    let cargo = Vec.new<u64>()
+    cargo.push(70)
+    cargo.push(72)
+    let first = carry(cargo)   // ???  the twin was dropped here
+    cargo.push(80)
+    let second = carry(move cargo)
+    (first, second)
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let (first, second) = night_dispatch()
+        std.sys.Stdio.write_out("twin manifest: $first, last gift: $second\n")?
+    }
+}
+
+test "a twin travels, the original stays home" {
+    let cargo = Vec.new<u64>()
+    cargo.push(70)
+    let manifest = carry(cargo.clone())
+    assert manifest == 1
+    assert cargo.len() == 1
+}
+
+test "the original serves on, then the last copy is given" {
+    let (first, second) = night_dispatch()
+    assert first == 2
+    assert second == 3
+}
+
+test "plain bits are given by copying" {
+    let pulse: u64 = 72
+    let calmer = std.num.min(pulse, 80u64)
+    assert calmer == 72
+    assert pulse == 72
+}

@@ -1,0 +1,122 @@
+namespace the_waking
+
+//
+// This is the last vessel of the Sleep — the great one, where
+// everything you learned flows at once. The field reports are
+// coming in from a Body beginning to stir, and the Heart asks
+// one bloodling — you — to triage them: read the tissue, shape
+// every finding, tally the clot ledger, and send the morning
+// total out through the great vessel.
+//
+// Four old hurts have clotted together here:
+//
+//     a number read that never felt its ache        (042)
+//     a kind of finding the ledger forgot           (011)
+//     the great vessel never put down               (047)
+//     a test that never wired the flesh             (045)
+//
+// The Body names each one where it hurts. Mend all four, and
+// the Sleep ends here. The Heart remembers.
+//
+
+// What the field reports name: a finding, and what it carries.
+pub enum Finding {
+    Clear,                           // the all-well sign: a unit kind
+    Clot { organ: str, size: u64 },  // a clot, named, with its size
+    Note { words: str },             // a word sent up from the tissue
+}
+
+// One field report: where it lay, and what it said.
+pub struct FieldReport {
+    path: str,
+    text: str,
+}
+
+// Read one line of a report into a finding. A smudged size is
+// an ache, cleanly named — never a guess.
+pub fn parse_finding(line: str) -> Finding fails { std.Malformed, std.Overflow } {
+    let parts = line.trim().split(" ")
+    let kind = parts.get(0u64) ?? ""
+    if kind == "clear" && parts.len() == 1u64 {
+        .Clear
+    } else if kind == "clot" && parts.len() == 3u64 {
+        let organ = parts.get(1u64) ?? ""
+        let size = std.num.parse_u64(parts.get(2u64) ?? "")    // ???  a number read that never felt its ache
+        .Clot { organ, size }
+    } else if kind == "note" && parts.len() == 2u64 {
+        .Note { words: parts.get(1u64) ?? "" }
+    } else {
+        fail std.Malformed { at: 0u64 }
+    }
+}
+
+// Answer one finding in the ledger; every kind must answer.
+pub fn tally_finding(f: Finding, mut ledger: Map<str, u64>) -> () {
+    match f {
+        .Clear => { }
+        .Note { .. } => { }
+        // ???  a kind of finding the ledger forgot
+    }
+}
+
+// Read one field report off the tissue of the Body.
+pub fn read_report(move path: str) -> FieldReport needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    FieldReport { path, text: std.sys.Fs.read_text(path)? }
+}
+
+// Tally a whole report, line by line, into the ledger.
+pub fn tally_report(report: FieldReport, mut ledger: Map<str, u64>) -> () fails { std.Malformed, std.Overflow } {
+    for line in report.text.lines() {
+        tally_finding(parse_finding(line)?, mut ledger)
+    }
+}
+
+// The whole Sleep in one number: every clot, every organ.
+pub fn total_clots(ledger: Map<str, u64>) -> u64 {
+    let total: u64 = 0u64
+    for organ in ledger.keys_view() {
+        total += ledger.lookup(organ) ?? 0u64
+    }
+    total
+}
+
+// The morning dispatch: the total goes out through the great
+// vessel exactly once — and is put down exactly once.
+pub fn dispatch(total: u64) -> u64 {
+    let wire = std.sync.Channel.new<u64>(0u64)
+    let _ = wire.send(move total)
+    wire.close()
+    let sent = try { wire.recv()? } catch { std.sync.ChannelClosed { .. } => 0u64 }
+    // ???  the great vessel never put down
+    sent
+}
+
+pub fn main() -> u8 {
+    // The Waking is witnessed below, in remembered flesh.
+    0u8
+}
+
+test "the waking: a field report becomes a ledger and a dispatch" {
+    // ???  a test that never wired the flesh
+    std.sys.Fs.make_dir_all("/body")?
+    std.sys.Fs.write("/body/morning.txt", std.bytes.of_str("clear\nclot heart 3\nnote waking\nclot lung 2\nclot heart 4\n"))?
+    let report = read_report(move "/body/morning.txt")?
+    let ledger = Map.new<str, u64>()
+    tally_report(report, mut ledger)?
+    assert ledger.lookup("heart") == .Some(7u64)
+    assert ledger.lookup("lung") == .Some(2u64)
+    assert total_clots(ledger) == 9u64
+    assert dispatch(9u64) == 9u64
+}
+
+test "findings parse true or ache cleanly" {
+    assert parse_finding("clear")? is .Clear
+    let smudged = try {
+        let _ = parse_finding("clot heart lots")?
+        "a number"
+    } catch {
+        std.Malformed { .. } => "an ache, cleanly named"
+        std.Overflow { .. } => "an ache, cleanly named"
+    }
+    assert smudged == "an ache, cleanly named"
+}

@@ -1,0 +1,11 @@
+--- exercises/027_precious_handles/src/main.blood	2026-12-28 10:37:45
++++ answers/027_precious_handles/src/main.blood	2026-12-28 10:37:43
+@@ -40,7 +40,7 @@
+         .Ok(v) => v,
+         .Err(_) => 0,
+     }
+-    // ???
++    std.sync.Channel.release(move ch)
+     heard
+ }
+ 

@@ -1,0 +1,1 @@
+`defer` runs on every exit, the happy ones included; `errdefer` runs only when the vessel aches. This cleanup must belong to the failure road only — on a clean tape the finished report has to survive, and the red test shows it swept away instead. Watch the word, not the line.

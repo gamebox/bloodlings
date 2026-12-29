@@ -6,6 +6,8 @@ pub struct Vessel {
     pub number: u64,
     pub name: str,
     pub hint: str = "",
+    /// How many clots a quiz vessel hides (`clots.txt`); 0 means unstated.
+    pub clots: u64 = 0u64,
     /// `.Some(expected)` marks a run-kind vessel: `blood run` must print exactly this.
     pub run_expected: Option<str> = .None,
 }
@@ -21,8 +23,21 @@ fn numbered(name: str) -> Option<(u64, u64)> {
     .Some((n, at))
 }
 
+/// The clot count a vessel announces in its `clots.txt`: the first non-empty
+/// line, read gently — anything unreadable counts as unstated (0).
+fn clots_of(text: str) -> u64 {
+    for line in text.split("\n") {
+        let t = line.trim()
+        if t.len() > 0u64 {
+            return try { std.num.parse_u64(t)? } catch { _ => 0u64 }
+        }
+    }
+    0u64
+}
+
 /// Every `NNN_name` directory under `work`, ascending by number, with each
-/// `hint.txt` and (for run-kind vessels) `expected.txt` read alongside.
+/// `hint.txt`, `clots.txt`, and (for run-kind vessels) `expected.txt` read
+/// alongside.
 pub fn discover(work: str) -> Vec<Vessel> needs { std.sys.Fs } fails { std.sys.IoError } {
     let entries = std.sys.Fs.list(work)?
     let names = [e.name.clone() for e in entries if e.kind is .Dir]
@@ -33,12 +48,14 @@ pub fn discover(work: str) -> Vec<Vessel> needs { std.sys.Fs } fails { std.sys.I
             .Some((n, _at)) => {
                 let dir = std.path.join(work, name)
                 let hint = try { std.sys.Fs.read_text(std.path.join(dir, "hint.txt"))? } catch { _ => "" }
+                let clots_text = try { std.sys.Fs.read_text(std.path.join(dir, "clots.txt"))? } catch { _ => "" }
+                let clots = clots_of(clots_text)
                 let expected: Option<str> = if std.sys.Fs.exists(std.path.join(dir, "expected.txt"))? {
                     .Some(try { std.sys.Fs.read_text(std.path.join(dir, "expected.txt"))? } catch { _ => "" })
                 } else {
                     .None
                 }
-                found.push(Vessel { number: n, name: name.clone(), hint: move hint, run_expected: move expected })
+                found.push(Vessel { number: n, name: name.clone(), hint: move hint, clots: clots, run_expected: move expected })
             },
             .None => {},
         }
@@ -70,15 +87,15 @@ pub fn chapter(number: u64) -> str {
         "First Flow"
     } else if number <= 20u64 {
         "The Marrow"
-    } else if number <= 27u64 {
+    } else if number <= 28u64 {
         "Circulation Rules"
-    } else if number <= 37u64 {
+    } else if number <= 38u64 {
         "Pressure"
-    } else if number <= 45u64 {
+    } else if number <= 47u64 {
         "The Organs"
-    } else if number <= 49u64 {
+    } else if number <= 51u64 {
         "Immune Response"
-    } else if number <= 50u64 {
+    } else if number <= 52u64 {
         "The Waking"
     } else {
         "The End"
@@ -92,15 +109,15 @@ pub fn chapter_last(number: u64) -> u64 {
         7u64
     } else if number <= 20u64 {
         20u64
-    } else if number <= 27u64 {
-        27u64
-    } else if number <= 37u64 {
-        37u64
-    } else if number <= 45u64 {
-        45u64
-    } else if number <= 49u64 {
-        49u64
+    } else if number <= 28u64 {
+        28u64
+    } else if number <= 38u64 {
+        38u64
+    } else if number <= 47u64 {
+        47u64
+    } else if number <= 51u64 {
+        51u64
     } else {
-        50u64
+        52u64
     }
 }

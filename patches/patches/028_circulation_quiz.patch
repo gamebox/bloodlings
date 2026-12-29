@@ -1,0 +1,40 @@
+--- exercises/028_circulation_quiz/src/main.blood	2026-12-28 10:38:17
++++ answers/028_circulation_quiz/src/main.blood	2026-12-28 10:38:12
+@@ -20,8 +20,7 @@
+ //
+ 
+ /// RULE ONE, changing: the log takes a beat in place.
+-fn log_beat(log: Vec<u64>, bpm: u64) {
+-    // ???
++fn log_beat(mut log: Vec<u64>, bpm: u64) {
+     log.push(bpm)
+ }
+ 
+@@ -40,7 +39,7 @@
+     let sheet = Vec.new<u64>()
+     sheet.push(6)
+     let sum = sum_of(move sheet)
+-    // ???
++    sheet = Vec.new<u64>()
+     (sum, sheet.len())
+ }
+ 
+@@ -49,8 +48,7 @@
+ fn enroll(move name: str) -> (Map<str, u64>, str) {
+     let registry = Map.new<str, u64>()
+     let width = name.len()
+-    // ???
+-    registry.insert(name, width)
++    registry.insert(name.clone(), width)
+     (registry, name)
+ }
+ 
+@@ -63,7 +61,7 @@
+         .Ok(v) => v,
+         .Err(_) => 0,
+     }
+-    // ???
++    std.sync.Channel.release(move ch)
+     heard
+ }
+ 

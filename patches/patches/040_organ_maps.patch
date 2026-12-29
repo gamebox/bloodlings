@@ -1,0 +1,12 @@
+--- exercises/040_organ_maps/src/main.blood	2026-12-28 10:41:01
++++ answers/040_organ_maps/src/main.blood	2026-12-28 10:40:58
+@@ -31,8 +31,8 @@
+ pub fn ledger() -> Map<str, u64> {
+     let m = Map.new<str, u64>()
+     m.insert(move "heart", move 72u64)
+-    m.insert(move "liver", move 3u64)    // ???
+     m.insert(move "lung", move 16u64)
++    m.insert(move "liver", move 3u64)
+     m
+ }
+ 

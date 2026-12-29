@@ -1,0 +1,11 @@
+--- exercises/015_results_not_excuses/src/main.blood	2026-12-28 10:31:59
++++ answers/015_results_not_excuses/src/main.blood	2026-12-28 10:31:55
+@@ -48,7 +48,7 @@
+         let one = honest_beats(w)
+         let beats = match one {
+             .Ok(v) => v,
+-            // ???
++            .Err(_) => 0u64,
+         }
+         total = total + beats
+     }

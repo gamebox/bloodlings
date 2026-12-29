@@ -1,0 +1,11 @@
+--- exercises/039_supply_stores/src/main.blood	2026-12-28 10:42:13
++++ answers/039_supply_stores/src/main.blood	2026-12-28 10:42:18
+@@ -42,7 +42,7 @@
+ 
+ // Hand over what one shelf holds — or ache, if it holds none.
+ pub fn draw(store: Vec<u64>, shelf: u64) -> u64 fails { std.NotFound } {
+-    store[shelf]    // ???
++    store.get(shelf)?
+ }
+ 
+ // The gentler question: what does the shelf hold, if anything?

@@ -1,0 +1,70 @@
+namespace together_first
+
+//
+// Leuko sends his crews two ways, and the difference is the
+// whole lesson of this vessel.
+//
+// When he needs EVERY answer — both wings swept, both tallies
+// in hand — he sends them together, and waits for all:
+//
+//     let (east, west) = all { sweep_east(), sweep_west() }
+//     // a tuple: one slot per arm; every arm ran to the end.
+//     // If one arm aches, its siblings are cancelled, joined,
+//     // and the ache travels on.
+//
+// When any one answer will do — two scouts fetching the same
+// reading — he sends them racing, and keeps the first:
+//
+//     let won = race { scout_north(), scout_south() }
+//     // one value: whichever arm answered first; the rest are
+//     // cancelled and joined, their answers thrown away.
+//
+// Neither combinator cares about speed here — both arms produce
+// their answers unconditionally. What differs is what comes
+// BACK: `all` hands you every answer; `race` hands you one.
+//
+// This vessel's census needed both wings, always. The clot
+// taught it to race instead — so one wing's tally never
+// arrives, and the total comes out as one wing, doubled.
+// Send the census the way the Body needs.
+//
+
+// The east wing's sweep: three platelets counted.
+fn sweep_east() -> u64 { 3u64 }
+
+// The west wing's sweep: four platelets counted.
+fn sweep_west() -> u64 { 4u64 }
+
+// Leuko's census: every wing's tally, added into one count.
+pub fn wing_census() -> u64 needs { std.tasks.Tasks } {
+    // ??? one wing was stood down, and its tally never arrived
+    let won = race { sweep_east(), sweep_west() }
+    won + won
+}
+
+// The morning reading: two scouts fetch the same pulse; the
+// first one back is enough, and the other may stand down.
+fn read_north() -> u64 { 64u64 }
+fn read_south() -> u64 { 64u64 }
+
+pub fn first_reading() -> u64 needs { std.tasks.Tasks } {
+    race { read_north(), read_south() }
+}
+
+pub fn main() -> u8 {
+    // Both sendings are witnessed below, where the crew is wired.
+    0u8
+}
+
+test "the census counts every wing" {
+    provide { std.tasks.PoolTasks } {
+        let census = wing_census()
+        std.test.assert_eq_str("both wings tallied", "$census", "7")
+    }
+}
+
+test "the first reading back is the reading" {
+    provide { std.tasks.PoolTasks } {
+        assert first_reading() == 64u64
+    }
+}

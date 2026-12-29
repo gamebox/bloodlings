@@ -1,0 +1,12 @@
+--- exercises/022_changing_the_flow/src/main.blood	2026-12-28 10:35:55
++++ answers/022_changing_the_flow/src/main.blood	2026-12-28 10:35:54
+@@ -28,8 +28,7 @@
+ //
+ 
+ /// Record one beat into the shared log, in place.
+-fn log_beat(beats: Vec<u64>, bpm: u64) {
+-    // ???
++fn log_beat(mut beats: Vec<u64>, bpm: u64) {
+     beats.push(bpm)
+ }
+ 

@@ -1,0 +1,16 @@
+--- exercises/013_maybe_oxygen/src/main.blood	2026-12-28 10:27:52
++++ answers/013_maybe_oxygen/src/main.blood	2026-12-28 10:27:45
+@@ -27,11 +27,9 @@
+ /// How much oxygen a named carrier holds, if any.
+ fn load_of(name: str) -> Option<u64> {
+     if name == "hemoglobin" {
+-        // ??? the clot peeled the dot off this variant
+-        Some(4u64)
++        .Some(4u64)
+     } else {
+-        // ??? ...and off this one too
+-        None
++        .None
+     }
+ }
+ 

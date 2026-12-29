@@ -1,0 +1,60 @@
+--- exercises/052_the_waking/src/main.blood	2026-12-28 10:49:44
++++ answers/052_the_waking/src/main.blood	2026-12-28 10:49:38
+@@ -41,7 +41,7 @@
+         .Clear
+     } else if kind == "clot" && parts.len() == 3u64 {
+         let organ = parts.get(1u64) ?? ""
+-        let size = std.num.parse_u64(parts.get(2u64) ?? "")    // ???  a number read that never felt its ache
++        let size = std.num.parse_u64(parts.get(2u64) ?? "")?
+         .Clot { organ, size }
+     } else if kind == "note" && parts.len() == 2u64 {
+         .Note { words: parts.get(1u64) ?? "" }
+@@ -55,7 +55,10 @@
+     match f {
+         .Clear => { }
+         .Note { .. } => { }
+-        // ???  a kind of finding the ledger forgot
++        .Clot { organ, size } => {
++            let seen = ledger.lookup(organ) ?? 0u64
++            ledger.insert(organ.clone(), move seen + size)
++        }
+     }
+ }
+ 
+@@ -87,7 +90,7 @@
+     let _ = wire.send(move total)
+     wire.close()
+     let sent = try { wire.recv()? } catch { std.sync.ChannelClosed { .. } => 0u64 }
+-    // ???  the great vessel never put down
++    std.sync.Channel.release(move wire)
+     sent
+ }
+ 
+@@ -97,16 +100,17 @@
+ }
+ 
+ test "the waking: a field report becomes a ledger and a dispatch" {
+-    // ???  a test that never wired the flesh
+-    std.sys.Fs.make_dir_all("/body")?
+-    std.sys.Fs.write("/body/morning.txt", std.bytes.of_str("clear\nclot heart 3\nnote waking\nclot lung 2\nclot heart 4\n"))?
+-    let report = read_report(move "/body/morning.txt")?
+-    let ledger = Map.new<str, u64>()
+-    tally_report(report, mut ledger)?
+-    assert ledger.lookup("heart") == .Some(7u64)
+-    assert ledger.lookup("lung") == .Some(2u64)
+-    assert total_clots(ledger) == 9u64
+-    assert dispatch(9u64) == 9u64
++    provide { std.sys.MemFs } {
++        std.sys.Fs.make_dir_all("/body")?
++        std.sys.Fs.write("/body/morning.txt", std.bytes.of_str("clear\nclot heart 3\nnote waking\nclot lung 2\nclot heart 4\n"))?
++        let report = read_report(move "/body/morning.txt")?
++        let ledger = Map.new<str, u64>()
++        tally_report(report, mut ledger)?
++        assert ledger.lookup("heart") == .Some(7u64)
++        assert ledger.lookup("lung") == .Some(2u64)
++        assert total_clots(ledger) == 9u64
++        assert dispatch(9u64) == 9u64
++    }
+ }
+ 
+ test "findings parse true or ache cleanly" {

@@ -116,13 +116,13 @@ fn chapter_close(number: u64) -> str {
         "the first vessels run clear; the Body stirs in its Sleep."
     } else if number <= 20u64 {
         "the Marrow's lessons take hold; your cells know their shapes."
-    } else if number <= 27u64 {
+    } else if number <= 28u64 {
         "the laws of circulation hold: nothing lost, nothing twice-owned."
-    } else if number <= 37u64 {
+    } else if number <= 38u64 {
         "every ache says its name, and every need stands declared."
-    } else if number <= 45u64 {
+    } else if number <= 47u64 {
         "the Organs answer one by one: stores, maps, records, plasma."
-    } else if number <= 49u64 {
+    } else if number <= 51u64 {
         "the defenders move as one; no clot is safe."
     } else {
         "the Waking runs through every vessel; the Great Sleep is ending."
@@ -261,6 +261,10 @@ fn run_vessel(v: Vessel, index: u64, total: u64, root: str, work_dir: str, work_
             write_pulse(root, v.number)?
         }
         return 0u8
+    }
+    if v.clots >= 2u64 {
+        say(voice.red_bold("${v.clots} clots hide in this vessel — trust the FIRST refusal; the smaller ones heal themselves."))
+        say("")
     }
     if verdict.brief != "" {
         say(verdict.brief)

@@ -17,6 +17,7 @@ namespace marrow_quiz
 @derive(Copy, Eq, Show) pub enum Pulse { Faint, Strong { bpm: u64 } }
 
 // Rite one — the opening pulse: Strong, carrying 72 bpm.
+// (The sole-named-field positional form — the exception 010 taught.)
 pub fn opening_pulse() -> Pulse {
     .Strong()   // ???
 }

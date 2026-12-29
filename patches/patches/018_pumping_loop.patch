@@ -1,0 +1,11 @@
+--- exercises/018_pumping_loop/src/main.blood	2026-12-28 10:32:58
++++ answers/018_pumping_loop/src/main.blood	2026-12-28 10:32:56
+@@ -27,7 +27,7 @@
+     loop (stroke: u64 = 0, beats: u64 = 0) {
+         if beats >= target { break stroke }
+         let next = stroke + 1u64
+-        continue(next)   // ???
++        continue(next, beats + next)
+     }
+ }
+ 

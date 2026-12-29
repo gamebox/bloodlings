@@ -1,0 +1,67 @@
+namespace many_hands
+
+//
+// Deep in the capillaries, the Sleep meets its first defenders:
+// Leuko, the white-celled captain of the immune crew, and the
+// platelets — an eager chorus of tiny workers who finish each
+// other's sentences. When the Body must be swept, Leuko does not
+// sweep it alone. He hands out the work.
+//
+// In Blood, parallel work asks for hands by name, and a root —
+// a main, or a test — does the calling:
+//
+//     provide { std.tasks.PoolTasks } {        // the crew: real hands
+//         scope {                             // one shift: joined on exit
+//             let t = fork { 6u64 * 7u64 }     // a Task<u64, NoError>
+//             std.tasks.Task.join_ok(move t)  // count the hand in: 42u64
+//         }
+//     }
+//
+// Task code declares `needs { std.tasks.Tasks }`; the test wires
+// the pool. `fork { expr }` yields a LINEAR `Task<T, E>` — a
+// precious handle, like the Fd of chapter 3. `join_ok(move t)`
+// counts in a hand that cannot fail; `Task.join(move t)` brings
+// back a `Result<T, E>` when it can ache.
+//
+// But this vessel's morning count lost one of its joins. Both
+// hands swept; only one tally arrived. Restore the count, so
+// every hand counts in.
+//
+
+// Leuko's morning count: two hands sweep, and both tallies join.
+pub fn morning_count() -> u64 needs { std.tasks.Tasks } {
+    scope {
+        let east = fork { 21u64 * 2u64 }
+        let west = fork { 480u64 / 10u64 }
+        // ??? the western hand was never counted in
+        std.tasks.Task.join_ok(move east)
+    }
+}
+
+// One hand feels for clots — and may come back aching.
+pub struct HandAche { where: str }
+
+pub fn feel_clot(sore: bool) -> u64 fails { HandAche } {
+    if sore { fail HandAche { where: "a west vein" } }
+    7u64
+}
+
+pub fn main() -> u8 {
+    // The sweep is witnessed below, where the crew is wired.
+    0u8
+}
+
+test "every hand counts in" {
+    provide { std.tasks.PoolTasks } {
+        assert morning_count() == 90u64
+    }
+}
+
+test "an aching hand joins back a named ache" {
+    provide { std.tasks.PoolTasks } {
+        scope {
+            let sore = fork { feel_clot(true)? }
+            assert std.tasks.Task.join(move sore).is_err()
+        }
+    }
+}

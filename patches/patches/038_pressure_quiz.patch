@@ -1,0 +1,35 @@
+--- exercises/038_pressure_quiz/src/main.blood	2026-12-28 10:39:57
++++ answers/038_pressure_quiz/src/main.blood	2026-12-28 10:39:31
+@@ -25,7 +25,7 @@
+ 
+ // The line judge: a steady line reports itself; a spike is an
+ // ache the row must declare before it can be raised.
+-pub fn judge(units: u64) -> str fails { std.sys.IoError } {   // ???  a row that names an ache the line never feels
++pub fn judge(units: u64) -> str fails { Spike } {
+     if units > 90u64 { fail Spike { reading: units } }
+     "line steady at $units"
+ }
+@@ -38,12 +38,12 @@
+     try { std.num.parse_u64(tape)? }
+     catch {
+         std.Malformed { .. } => 60u64,
+-        _ => ?,   // ???  the arm that passes the ache on
++        std.Overflow { .. } => 999u64,
+     }
+ }
+ 
+ // The station's page, read back whole.
+-pub fn the_page(path: str) -> str fails { std.sys.IoError, std.Malformed } {   // ???  a read that never asked the Body
++pub fn the_page(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+     std.sys.Fs.read_text(path)?
+ }
+ 
+@@ -51,7 +51,7 @@
+ // the only exit this watch has.
+ pub fn note_line(path: str, line: str) -> () needs { std.sys.Fs } fails { std.sys.IoError } {
+     let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Truncate)?
+-    // ???  a handle that is never given back
++    defer std.sys.Fs.close_quiet(move fd)
+     std.sys.Fs.write_all(fd, line)?
+ }
+ 

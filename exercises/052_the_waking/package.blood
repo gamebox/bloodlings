@@ -1,0 +1,5 @@
+Package {
+    name: "the_waking"
+    entry: "the_waking.main"
+    toolchain: "0.0.25"
+}

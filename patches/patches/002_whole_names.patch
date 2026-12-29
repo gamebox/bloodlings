@@ -1,0 +1,11 @@
+--- exercises/002_whole_names/src/main.blood	2026-12-28 10:29:26
++++ answers/002_whole_names/src/main.blood	2026-12-28 10:29:24
+@@ -22,7 +22,7 @@
+ //
+ 
+ pub fn whole_name(parts: Vec<str>) -> str {
+-    std.strings.join(parts, ".")    // ???
++    std.text.join(parts, ".")
+ }
+ 
+ pub fn main() fails { std.sys.IoError } {

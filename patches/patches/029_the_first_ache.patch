@@ -1,0 +1,11 @@
+--- exercises/029_the_first_ache/src/main.blood	2026-12-28 10:35:20
++++ answers/029_the_first_ache/src/main.blood	2026-12-28 10:35:19
+@@ -37,7 +37,7 @@
+ 
+ // A pressure gauge: calm readings pass through; a reading over
+ // the line raises the ache by name.
+-pub fn gauge(pressure: u64) -> u64 {   // ???
++pub fn gauge(pressure: u64) -> u64 fails { Spike } {
+     if pressure > 120u64 {
+         fail Spike { level: pressure }
+     }

@@ -1,0 +1,11 @@
+--- exercises/036_tidy_exits/src/main.blood	2026-12-28 10:39:38
++++ answers/036_tidy_exits/src/main.blood	2026-12-28 10:39:31
+@@ -30,7 +30,7 @@
+ // page takes the pen: pages opened to read refuse the writing.
+ fn night_log(path: str, how: std.sys.OpenHow, line: str) -> () needs { std.sys.Fs } fails { std.sys.IoError } {
+     let fd: std.os.Fd = std.sys.Fs.open(path, how)?
+-    // ???  the handle is never given back
++    defer std.sys.Fs.close_quiet(move fd)
+     if line.is_empty() { return }
+     std.sys.Fs.write_all(fd, line)?
+ }

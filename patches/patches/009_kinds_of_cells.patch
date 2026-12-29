@@ -1,0 +1,12 @@
+--- exercises/009_kinds_of_cells/src/main.blood	2026-12-28 10:29:03
++++ answers/009_kinds_of_cells/src/main.blood	2026-12-28 10:28:58
+@@ -44,8 +44,7 @@
+ 
+ /// The tint of ink the Marrow still writes with.
+ fn ink() -> Tint {
+-    // ??? a clot rubbed the dot off this variant
+-    Dark
++    .Dark
+ }
+ 
+ pub fn main() -> u8 {

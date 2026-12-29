@@ -1,1 +1,0 @@
-The refusal says the calls need std.sys.Fs and nothing in the test holds it. Tests are roots — they wire their own services with provide, and the comments name a remembered body (in memory, fresh per test) made for exactly this.

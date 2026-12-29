@@ -40,7 +40,8 @@ pub fn main() -> u8 {
 }
 
 test "ten cycles carry fifty-five beats" {
-    assert beats_per_cycle(10u64) == 55u64
+    let beats = beats_per_cycle(10u64)
+    std.test.assert_eq_str("ten cycles of beats", "$beats", "55")
 }
 
 test "beats grow with the cycle" {

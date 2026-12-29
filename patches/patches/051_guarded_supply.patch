@@ -1,0 +1,11 @@
+--- exercises/051_guarded_supply/src/main.blood	2026-12-28 10:48:49
++++ answers/051_guarded_supply/src/main.blood	2026-12-28 10:48:47
+@@ -30,7 +30,7 @@
+ // over, each write taking the guard in turn.
+ pub fn add_haul(supply: view std.sync.Mutex<u64>, haul: u64) -> () needs { std.tasks.Tasks } {
+     for _ in 0u64..10u64 {
+-        supply.with { mut v => v = haul }    // ???
++        supply.with { mut v => v += haul }
+     }
+ }
+ 

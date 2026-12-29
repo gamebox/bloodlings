@@ -1,0 +1,5 @@
+Package {
+    name: "many_hands"
+    entry: "many_hands.main"
+    toolchain: "0.0.25"
+}

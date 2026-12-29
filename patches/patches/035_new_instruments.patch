@@ -1,0 +1,11 @@
+--- exercises/035_new_instruments/src/main.blood	2026-12-28 10:39:33
++++ answers/035_new_instruments/src/main.blood	2026-12-28 10:39:31
+@@ -42,7 +42,7 @@
+ }
+ 
+ // A helper asks for the KIND of instrument, never its maker.
+-fn double_reading(units: u64) -> u64 needs { Gauge.Steady } {   // ???  the maker's stamp, not the kind
++fn double_reading(units: u64) -> u64 needs { Gauge } {
+     Gauge.pressure(units) + Gauge.pressure(units)
+ }
+ 

@@ -1,0 +1,11 @@
+--- exercises/041_growing_ledgers/src/main.blood	2026-12-28 17:14:09
++++ answers/041_growing_ledgers/src/main.blood	2026-12-28 17:14:09
+@@ -38,7 +38,7 @@
+ // already holds, then re-insert the running total.
+ pub fn tally(d: Delivery, mut ledger: Map<str, u64>) -> () {
+     let seen = ledger.lookup(d.organ) ?? 0u64
+-    ledger.insert(d.organ.clone(), move d.amount)    // ???
++    ledger.insert(d.organ.clone(), move seen + d.amount)
+ }
+ 
+ pub fn main() -> u8 {

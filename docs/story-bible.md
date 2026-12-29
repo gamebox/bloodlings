@@ -2,7 +2,7 @@
 
 Every vessel (exercise) carries a few lines of story in its comments, the way
 Ziglings carried elephants and rustlings carried little blue crabs. This file
-keeps the tale consistent across fifty vessels written by many hands.
+keeps the tale consistent across fifty-two vessels written by many hands.
 
 ## The world
 
@@ -73,7 +73,7 @@ Characters the story may reference (sparingly!):
 6. `//` story comments never carry the actual instructions — the guide-style
    teaching comments do that.
 
-## Chapter arcs (vessels 001–050, 999)
+## Chapter arcs (vessels 001–052, 999)
 
 1. **First Flow** (001–007) — you learn to signal and wire, name, change,
    count, and choose: the first pulses after your pressing. The Body stirs,
@@ -81,15 +81,15 @@ Characters the story may reference (sparingly!):
 2. **The Marrow** (008–020) — the academy's surviving lessons: the shapes of
    cells, the grammar of matching, options and results, the rhythms of loops.
    You graduate when you can pass the Marrow's quiz.
-3. **Circulation Rules** (021–027) — the deep laws of flow: reading,
+3. **Circulation Rules** (021–028) — the deep laws of flow: reading,
    changing, giving, keeping; views and precious handles. "Nothing lost,
    nothing twice-owned."
-4. **Pressure** (028–037) — aches and needs: failures named and raised,
+4. **Pressure** (029–038) — aches and needs: failures named and raised,
    services asked and wired, cleanup on every exit. The Heart begins to trust
    you with real work.
-5. **The Organs** (038–045) — a tour of the Body's organs: stores, maps,
+5. **The Organs** (039–047) — a tour of the Body's organs: stores, maps,
    tissue reading, records, plasma (bytes), and the filesystem of the flesh.
-6. **Immune Response** (046–049) — Leuko's crew: many hands, channels,
+6. **Immune Response** (048–051) — Leuko's crew: many hands, channels,
    racing and agreeing, guarded supplies.
-7. **The Waking** (050) — the capstone: every lesson at once, in one great
+7. **The Waking** (052) — the capstone: every lesson at once, in one great
    vessel. And then `999_the_end`: the Body wakes.

@@ -1,0 +1,11 @@
+--- exercises/044_number_sense/src/main.blood	2026-12-28 10:41:05
++++ answers/044_number_sense/src/main.blood	2026-12-28 10:40:58
+@@ -30,7 +30,7 @@
+ // past the gauge's line holds at 255.
+ pub fn read_gauge(text: str) -> u8 fails { std.Malformed, std.Overflow } {
+     let raw = std.num.parse_u64(text)?
+-    raw.to_u8()    // ???
++    std.num.clamp(raw, 0u64, 255u64).to_u8()
+ }
+ 
+ pub fn main() -> u8 {

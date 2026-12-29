@@ -1,0 +1,11 @@
+--- exercises/023_giving_away/src/main.blood	2026-12-28 10:36:25
++++ answers/023_giving_away/src/main.blood	2026-12-28 10:36:23
+@@ -42,7 +42,7 @@
+     readings.push(70)
+     readings.push(72)
+     let first = weigh(move readings)
+-    // ???
++    readings = Vec.new<u64>()
+     readings.push(80)
+     let second = weigh(move readings)
+     (first, second)

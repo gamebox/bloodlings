@@ -1,0 +1,13 @@
+--- exercises/006_oxygen_signal/src/main.blood	2026-12-28 10:29:45
++++ answers/006_oxygen_signal/src/main.blood	2026-12-28 10:29:24
+@@ -27,8 +27,9 @@
+ pub fn signal(o2: u64) -> str {
+     let word = if o2 >= 95u64 {
+         "rich"
++    } else {
++        "thin"
+     }
+-    // ???  the thin-water arm was sheared away
+     "oxygen $word"
+ }
+ 

@@ -1,0 +1,12 @@
+--- exercises/012_finer_flow/src/main.blood	2026-12-28 10:27:31
++++ answers/012_finer_flow/src/main.blood	2026-12-28 10:27:30
+@@ -27,8 +27,7 @@
+ /// The reading an elder gives a pulse.
+ fn verdict(p: Pulse) -> str {
+     match p {
+-        // ??? the clot gnawed the binding out of this arm's pattern
+-        Pulse { .. } if rate > 100u64 => "racing",
++        Pulse { rate, .. } if rate > 100u64 => "racing",
+         Pulse { rate, .. } if rate < 60u64 => "faint",
+         _ => "steady",
+     }

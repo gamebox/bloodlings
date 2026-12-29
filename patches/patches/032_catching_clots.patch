@@ -1,0 +1,11 @@
+--- exercises/032_catching_clots/src/main.blood	2026-12-28 10:38:30
++++ answers/032_catching_clots/src/main.blood	2026-12-28 10:38:27
+@@ -51,7 +51,7 @@
+         filter(pressure, age)?
+     } catch {
+         Clot.Blocks { at } => at / 4u64,
+-        // ???
++        Clot.Hardens { beats } => beats / 2u64,
+     }
+ }
+ 

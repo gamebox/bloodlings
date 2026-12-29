@@ -1,0 +1,60 @@
+namespace vessel_channels
+
+//
+// The platelets cannot be everywhere at once, and Leuko cannot
+// watch every wall. So between them the Body grew a little
+// vessel of its own: a channel. The platelets drop their counts
+// in at one end; Leuko takes them out, in the order they came,
+// at the other. When the last count is in, somebody has to say
+// "the talk is done" — a channel never says it by itself.
+//
+// `std.sync.Channel<T>` is a linear FIFO vessel:
+//
+//     let ch = std.sync.Channel.new<u64>(0u64)   // 0: grows as needed
+//     let _ = ch.send(move item)     // in it goes (send blocks while full)
+//     let v = ch.recv()?             // out it comes — or, once the talk
+//                                    // is closed and drained, an ache:
+//                                    //     fails { std.sync.ChannelClosed }
+//     ch.close()                     // "no more items will come"
+//
+// A channel answers three ways when you peek without waiting:
+// `try_recv()` gives `.Ok(item)`, `.Err(.Empty)` — still listening —
+// or `.Err(.Closed)` — the talk is done. And because the vessel is
+// linear, it must be put down exactly once: drained with
+// `Channel.into_vec(move ch)`, or released with
+// `std.sync.Channel.release(move ch)`.
+//
+// This vessel's roll call lost its closing word. The platelets
+// have said all they have to say, but the channel keeps
+// insisting on listening. Say the talk is done.
+//
+
+pub fn main() -> u8 {
+    // The roll call is witnessed below.
+    0u8
+}
+
+test "counts arrive in the order they were made" {
+    let calls = std.sync.Channel.new<u64>(0u64)
+    let _ = calls.send(move 3u64)
+    let _ = calls.send(move 5u64)
+    calls.close()
+    let heard = std.sync.Channel.into_vec(move calls)
+    assert heard.len() == 2u64
+    assert heard[0] == 3u64 && heard[1] == 5u64
+}
+
+test "a closed channel says the talk is done" {
+    let calls = std.sync.Channel.new<u64>(0u64)
+    let _ = calls.send(move 9u64)
+    let held = try { calls.recv()? } catch { std.sync.ChannelClosed { .. } => 0u64 }
+    assert held == 9u64
+    // ??? the closing word was never said
+    let verdict = match calls.try_recv() {
+        .Ok(_) => "a call came"
+        .Err(.Empty) => "still listening"
+        .Err(.Closed) => "the talk is done"
+    }
+    assert verdict == "the talk is done"
+    std.sync.Channel.release(move calls)
+}

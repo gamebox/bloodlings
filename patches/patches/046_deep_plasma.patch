@@ -1,0 +1,11 @@
+--- exercises/046_deep_plasma/src/main.blood	2026-12-28 10:41:07
++++ answers/046_deep_plasma/src/main.blood	2026-12-28 10:40:58
+@@ -32,7 +32,7 @@
+ // Draw the plasma of a tissue sample: its bytes, one charged
+ // number per point of the text.
+ pub fn plasma_of(tissue: str) -> Vec<u8> {
+-    tissue    // ???
++    std.bytes.of_str(tissue)
+ }
+ 
+ // Build a tag in plasma — a marker, then a name — and read it

@@ -1,0 +1,11 @@
+--- exercises/045_body_records/src/main.blood	2026-12-28 10:41:05
++++ answers/045_body_records/src/main.blood	2026-12-28 10:40:58
+@@ -39,7 +39,7 @@
+ // Read a record back from its engraving. A torn engraving
+ // must raise its ache to the caller.
+ pub fn read_record(text: str) -> Vitals fails { std.json.Bad } {
+-    std.json.decode<Vitals>(text)    // ???
++    std.json.decode<Vitals>(text)?
+ }
+ 
+ pub fn main() -> u8 {

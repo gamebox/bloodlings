@@ -1,0 +1,14 @@
+--- exercises/021_reading_the_flow/src/main.blood	2026-12-28 10:35:23
++++ answers/021_reading_the_flow/src/main.blood	2026-12-28 10:35:21
+@@ -33,9 +33,8 @@
+ /// The pulse a neighbor should feel next: one beat stronger
+ /// than theirs. `theirs` is only ever READ here.
+ fn stronger_pulse(theirs: u64) -> u64 {
+-    // ???
+-    theirs = theirs + 1
+-    theirs
++    let raised: u64 = theirs + 1
++    raised
+ }
+ 
+ pub fn main() fails { std.sys.IoError } {

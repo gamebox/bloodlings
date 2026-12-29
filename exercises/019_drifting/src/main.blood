@@ -42,7 +42,8 @@ pub fn main() -> u8 {
 }
 
 test "an open vein is drifted to its end" {
-    assert drift_beats("flow") == 4u64
+    let count = drift_beats("flow")
+    std.test.assert_eq_str("drifted glyph count", "$count", "4")
 }
 
 test "a still clot stops the drift" {

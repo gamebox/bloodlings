@@ -1,1 +1,6 @@
-The compiler says the call "needs std.sys.Stdio", which main does not hold. Roots wire services with provide — wrap the body of main in `provide { std.sys.Host } { ... }`, exactly like the example in the comments above.
+The refusal names `std.sys.Stdio` because that is the service the
+call needs; the cure names `std.sys.Host` because Host is the
+roots-only wiring bundle that provides Stdio (and the machine's
+other services) to the code inside its braces. Wrap the body of
+main in `provide { std.sys.Host } { ... }`, exactly like the
+example in the comments above.

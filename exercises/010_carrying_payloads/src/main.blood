@@ -14,9 +14,16 @@ namespace carrying_payloads
 //   * named fields are given by name, in braces:  .Note { tag: "ok", loud: false }
 //
 // The shapes do not mix: a variant declared with braces cannot be
-// squeezed into parentheses, nor pried out of them. A clot has
-// crushed one mark below into the wrong shape — the Body will say
-// what that variant wanted. Restore the form it was declared with.
+// squeezed into parentheses, nor pried out of them.
+//
+// One exception, taught here so it never surprises you later: a
+// payload with a single named field may also be written
+// positionally, riding at position 0 — `.Some(x)` is the canonical
+// example. Two or more named fields take braces only.
+//
+// A clot has crushed one mark below into the wrong shape — the Body
+// will say what that variant wanted. Restore the form it was
+// declared with.
 //
 
 enum Mark {

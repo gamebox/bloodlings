@@ -1,0 +1,11 @@
+--- exercises/019_drifting/src/main.blood	2026-12-28 17:13:00
++++ answers/019_drifting/src/main.blood	2026-12-28 17:13:00
+@@ -28,7 +28,7 @@
+ pub fn drift_beats(vein: str) -> u64 {
+     let at = 0u64
+     let beats = 0u64
+-    while at < vein.len() - 1 {   // ???
++    while at < vein.len() {
+         if vein.byte(at) == '.' { break }
+         beats = beats + 1u64
+         at = at + 1u64

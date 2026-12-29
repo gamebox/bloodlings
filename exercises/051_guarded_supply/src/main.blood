@@ -1,0 +1,60 @@
+namespace guarded_supply
+
+//
+// The platelets return from their sweeps carrying hauls — and
+// every haul must reach the Body's ONE shared store. But hands
+// are many and real now, and chapter 3's law still holds: one
+// writer, or many readers. At body scale the law needs a guard.
+//
+// In Blood you cannot even share a bare count between forks —
+// the Body refuses the shape itself. The sanctioned way is
+// `std.sync.Mutex<T>`, a guarded supply:
+//
+//     let supply = std.sync.Mutex.new<u64>(0u64)
+//     supply.with { mut v => v += 7u64 }   // the exclusive section:
+//                                          // one hand holds the tally at a time
+//     std.sync.Mutex.into_inner(move supply)   // take it back when every hand is joined
+//
+// `with` hands the tally to ONE hand at a time and no more; if
+// that hand aches inside, the pen is still returned — the store
+// never jams. Inside the section you hold the LIVE tally: what
+// the Body keeps is what you leave in it.
+//
+// This vessel's store comes up exactly one haul short — as if
+// each hand, taking the pen, threw the tally away and wrote
+// only its own number. A guarded hand must ADD to what it
+// finds. Restore the true count.
+//
+
+// One platelet adds its haul to the shared supply, ten times
+// over, each write taking the guard in turn.
+pub fn add_haul(supply: view std.sync.Mutex<u64>, haul: u64) -> () needs { std.tasks.Tasks } {
+    for _ in 0u64..10u64 {
+        supply.with { mut v => v = haul }    // ???
+    }
+}
+
+pub fn main() -> u8 {
+    // The store is witnessed below, where the crew is wired.
+    0u8
+}
+
+test "the guard hands the tally to one hand at a time" {
+    let supply = std.sync.Mutex.new<u64>(0u64)
+    supply.with { mut v => v += 25u64 }
+    supply.with { mut v => v += 25u64 }
+    assert std.sync.Mutex.into_inner(move supply) == 50u64
+}
+
+test "the supply keeps a true count under many hands" {
+    provide { std.tasks.PoolTasks } {
+        let supply = std.sync.Mutex.new<u64>(0u64)
+        scope {
+            let east = fork { add_haul(supply, 7u64); 7u64 }
+            let west = fork { add_haul(supply, 3u64); 3u64 }
+            std.tasks.Task.join_ok(move east)
+            std.tasks.Task.join_ok(move west)
+        }
+        assert std.sync.Mutex.into_inner(move supply) == 100u64
+    }
+}

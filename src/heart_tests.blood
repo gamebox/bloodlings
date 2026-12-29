@@ -16,6 +16,33 @@ test "tidy trims every line and the whole text" {
     assert tidy("") == ""
 }
 
+test "scrub drops the engine's query banner" {
+    assert scrub("query-v2 test scope=workspace\ntides.past the top") == "tides.past the top"
+    assert scrub("query-v2 test scope=workspace") == ""
+}
+
+test "scrub truncates test names at the depth suffix" {
+    assert scrub("tides.past the top, the tide finds the bottom (depth 0, Direct) native") == "tides.past the top, the tide finds the bottom"
+}
+
+test "scrub keeps backtrace frame zero and drops the deep hex frames" {
+    let raw = "backtrace:\n  #0 tides_tides.past_the_top__the_tide_finds_the_bottom (0x102a5e480)\n  #1 0x102b08aac\n  #2 0x183d80d78\n\n  rerun: blood test 'tides.past the top...' --engine native"
+    let calm = "backtrace:\n  #0 tides_tides.past_the_top__the_tide_finds_the_bottom (0x102a5e480)\n\n  rerun: blood test 'tides.past the top...' --engine native"
+    assert scrub(raw) == calm
+}
+
+test "scrub calms a whole failing test wall at once" {
+    let raw = "query-v2 test scope=workspace\ntides.past the top, the tide finds the bottom (depth 0, Direct) native\n  fail cases=1: blood trap: integer_overflow in tides:tides.tide_after at src/main.blood:33\nbacktrace:\n  #0 tides_tides.past_the_top__the_tide_finds_the_bottom (0x102a5e480)\n  #1 0x102b08aac\n  #2 0x183d80d78\n\n  rerun: blood test 'tides.past the top...' --engine native\nlisted=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0"
+    let calm = "tides.past the top, the tide finds the bottom\n  fail cases=1: blood trap: integer_overflow in tides:tides.tide_after at src/main.blood:33\nbacktrace:\n  #0 tides_tides.past_the_top__the_tide_finds_the_bottom (0x102a5e480)\n\n  rerun: blood test 'tides.past the top...' --engine native\nlisted=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0"
+    assert scrub(raw) == calm
+}
+
+test "scrub leaves a check refusal byte-identical" {
+    let refusal = "[check] rejected service_wiring: this call needs `std.sys.Stdio`, which the enclosing definition does not hold at src/main.blood:31:5 (expr 1)\n  --> src/main.blood:31:5\n   |\n31 |     std.sys.Stdio.write_out(...)?\n  hint: add `needs { std.sys.Stdio }` after the return type\nerror: 1 definition(s) refused"
+    assert scrub(refusal) == refusal
+    assert scrub("") == ""
+}
+
 test "numbered wants digits, an underscore, and a name" {
     assert numbered("001_first_pulse") is .Some(_)
     assert numbered("999_the_end") is .Some(_)
@@ -24,10 +51,23 @@ test "numbered wants digits, an underscore, and a name" {
 }
 
 test "numbered reads the vessel's true number, not its zero padding" {
-    match numbered("042_organ_maps") {
-        .Some((n, _at)) => assert n == 42u64,
+    match numbered("040_organ_maps") {
+        .Some((n, _at)) => assert n == 40u64,
         .None => assert false,
     }
+}
+
+test "clots_of reads the first non-empty line gently" {
+    assert clots_of("4\n") == 4u64
+    assert clots_of("\n\n  5  \nnot-a-number\n") == 5u64
+    assert clots_of("") == 0u64
+    assert clots_of("many clots") == 0u64
+    assert clots_of("99999999999999999999999") == 0u64
+}
+
+test "a vessel without clots.txt counts as unstated" {
+    let v = Vessel { number: 1u64, name: "001_first_pulse" }
+    assert v.clots == 0u64
 }
 
 test "chapters honor the curriculum" {
@@ -36,26 +76,26 @@ test "chapters honor the curriculum" {
     assert chapter(8u64) == "The Marrow"
     assert chapter(20u64) == "The Marrow"
     assert chapter(21u64) == "Circulation Rules"
-    assert chapter(27u64) == "Circulation Rules"
-    assert chapter(28u64) == "Pressure"
-    assert chapter(37u64) == "Pressure"
-    assert chapter(38u64) == "The Organs"
-    assert chapter(45u64) == "The Organs"
-    assert chapter(46u64) == "Immune Response"
-    assert chapter(49u64) == "Immune Response"
-    assert chapter(50u64) == "The Waking"
+    assert chapter(28u64) == "Circulation Rules"
+    assert chapter(29u64) == "Pressure"
+    assert chapter(38u64) == "Pressure"
+    assert chapter(39u64) == "The Organs"
+    assert chapter(47u64) == "The Organs"
+    assert chapter(48u64) == "Immune Response"
+    assert chapter(51u64) == "Immune Response"
+    assert chapter(52u64) == "The Waking"
     assert chapter(999u64) == "The End"
 }
 
 test "each chapter knows its closing vessel" {
     assert chapter_last(1u64) == 7u64
     assert chapter_last(8u64) == 20u64
-    assert chapter_last(21u64) == 27u64
-    assert chapter_last(28u64) == 37u64
-    assert chapter_last(38u64) == 45u64
-    assert chapter_last(46u64) == 49u64
-    assert chapter_last(50u64) == 50u64
-    assert chapter_last(999u64) == 50u64
+    assert chapter_last(21u64) == 28u64
+    assert chapter_last(29u64) == 38u64
+    assert chapter_last(39u64) == 47u64
+    assert chapter_last(48u64) == 51u64
+    assert chapter_last(52u64) == 52u64
+    assert chapter_last(999u64) == 52u64
 }
 
 test "parse_flags understands every spell the learner may cast" {

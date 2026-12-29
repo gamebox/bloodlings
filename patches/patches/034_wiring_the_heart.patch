@@ -1,0 +1,16 @@
+--- exercises/034_wiring_the_heart/src/main.blood	2026-12-28 10:36:51
++++ answers/034_wiring_the_heart/src/main.blood	2026-12-28 10:37:27
+@@ -38,9 +38,10 @@
+ }
+ 
+ test "a note written to MemFs reads back whole" {
+-    // ???
+-    leave_note("beat.txt", "72")?
+-    assert read_note("beat.txt")? == "72"
++    provide { std.sys.MemFs } {
++        leave_note("beat.txt", "72")?
++        assert read_note("beat.txt")? == "72"
++    }
+ }
+ 
+ // One wiring can feed more than one ask.

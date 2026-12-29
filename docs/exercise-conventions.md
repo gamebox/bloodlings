@@ -16,7 +16,7 @@ References you will keep open while you work:
 ## 1. Layout of one vessel
 
 ```
-exercises/NNN_name/            NNN = three digits (001..050; 999 is reserved)
+exercises/NNN_name/            NNN = three digits (001..052; 999 is reserved)
   package.blood                exactly the template in § 2
   src/main.blood               the broken exercise: story, teaching, code, tests
   hint.txt                     1–3 sentences, a nudge never the answer

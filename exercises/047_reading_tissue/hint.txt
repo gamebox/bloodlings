@@ -1,0 +1,1 @@
+The refusal names read_tissue — a helper, not a root. Roots wire services with provide; helpers only declare what they reach for, with a needs row in their own signature. The remembered body is already wired in the test below; the reading helper just has to ask for what it touches.

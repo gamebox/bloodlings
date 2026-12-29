@@ -1,0 +1,12 @@
+--- exercises/026_narrow_views/src/main.blood	2026-12-28 10:37:22
++++ answers/026_narrow_views/src/main.blood	2026-12-28 10:37:19
+@@ -43,8 +43,7 @@
+ /// cut from goes dark when this function returns.
+ fn stamp() -> str {
+     let line: str = "first-light-in-the-marrow"
+-    // ???
+-    line[0..11]
++    line[0..11].clone()
+ }
+ 
+ pub fn main() fails { std.sys.IoError } {

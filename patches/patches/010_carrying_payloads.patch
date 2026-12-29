@@ -1,0 +1,12 @@
+--- exercises/010_carrying_payloads/src/main.blood	2026-12-28 17:13:00
++++ answers/010_carrying_payloads/src/main.blood	2026-12-28 17:13:00
+@@ -35,8 +35,7 @@
+ 
+ /// The Marrow's stamp when a lesson is done: a loud note.
+ fn stamp() -> Mark {
+-    // ??? the clot squeezed a braced payload into parentheses
+-    .Note("done", true)
++    .Note { tag: "done", loud: true }
+ }
+ 
+ /// Read a mark out loud, the way the elders do.

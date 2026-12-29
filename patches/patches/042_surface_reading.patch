@@ -1,0 +1,11 @@
+--- exercises/042_surface_reading/src/main.blood	2026-12-28 10:41:03
++++ answers/042_surface_reading/src/main.blood	2026-12-28 10:40:58
+@@ -29,7 +29,7 @@
+ // apart by spaces.
+ pub fn word_count(sample: str) -> u64 {
+     let n: u64 = 0u64
+-    for part in sample.lines() {    // ???
++    for part in sample.split(" ") {
+         if !part.is_empty() {
+             n = n + 1u64
+         }
